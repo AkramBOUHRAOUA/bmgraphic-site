@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<section class="container page narrow prose">
+  <h1>Politique de cookies</h1>
+  <p class="muted">Dernière mise à jour : <%= updated %></p>
+  <p>Un cookie est un petit fichier déposé sur votre appareil lors de la visite d'un site. Conformément aux recommandations de la CNIL, les cookies strictement nécessaires au fonctionnement du site sont dispensés de consentement.</p>
+  <h2>Cookies utilisés sur ce site</h2>
+  <table class="table">
+    <thead><tr><th>Nom</th><th>Finalité</th><th>Durée</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>bmg.sid</td><td>Session : panier, sécurité des formulaires (protection CSRF), suivi de commande</td><td>7 jours</td><td>Strictement nécessaire</td></tr>
+    </tbody>
+  </table>
+  <p>Nous mémorisons aussi, dans le stockage local de votre navigateur (et non dans un cookie), votre choix concernant les vidéos TikTok.</p>
+  <p><strong>Nous n'utilisons aucun cookie publicitaire ni de mesure d'audience.</strong></p>
+  <h2>Vidéos TikTok</h2>
+  <p>La page d'accueil présente nos vidéos publiées sur TikTok. Elles sont lues par le lecteur de TikTok, qui peut déposer ses propres cookies, y compris à des fins publicitaires (voir la <a href="https://www.tiktok.com/legal/page/eea/cookie-policy/fr" target="_blank" rel="noopener">politique de cookies de TikTok</a>). Ce lecteur n'est chargé que :</p>
+  <ul>
+    <li>si vous avez cliqué sur « Accepter les vidéos TikTok » dans le bandeau : les vidéos se chargent alors automatiquement (votre choix est conservé 6 mois) ;</li>
+    <li>ou si vous cliquez sur une vidéo pour la regarder.</li>
+  </ul>
+  <p>Vous pouvez changer d'avis à tout moment. Vidéos TikTok : <strong id="tiktok-status">choix enregistré dans votre navigateur.</strong></p>
+  <p class="cookie-actions"><button class="btn btn-small" id="tiktok-accept" type="button">Accepter les vidéos TikTok</button> <button class="btn btn-small btn-ghost" id="tiktok-withdraw" type="button">Refuser / retirer mon accord</button></p>
+  <p class="small muted">Retirer votre accord empêche le lecteur de se charger à nouveau ; pour effacer les cookies que TikTok a déjà déposés, supprimez-les dans les paramètres de votre navigateur.</p>
+  <p>Lors du paiement, vous êtes redirigé vers la page sécurisée de notre prestataire Mollie, qui peut déposer ses propres cookies nécessaires à la sécurité de la transaction (voir la politique de Mollie).</p>
+  <h2>Gérer les cookies</h2>
+  <p>Vous pouvez supprimer ou bloquer les cookies dans les paramètres de votre navigateur. Le blocage du cookie de session empêchera toutefois le fonctionnement du panier.</p>
+</section>
+<%- include('../partials/footer') %>

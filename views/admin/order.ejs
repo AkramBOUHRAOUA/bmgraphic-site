@@ -1,0 +1,60 @@
+<%- include('../partials/admin-header') %>
+<p><a href="/admin">← Commandes</a></p>
+<h1>Commande <%= order.reference %> <span class="status status-<%= order.status %>"><%= order.status_label %></span></h1>
+<% const c = order.customer; %>
+<div class="grid-2">
+  <div class="card">
+    <h2>Client</h2>
+    <p><%= c.type === 'pro' ? 'Professionnel' : 'Particulier' %><br><% if (c.company) { %><strong><%= c.company %></strong><br><% } %><%= c.firstname %> <%= c.lastname %><br><a href="mailto:<%= c.email %>"><%= c.email %></a> · <%= c.phone %><br><%= c.address1 %> <%= c.address2 %><br><%= c.zip %> <%= c.city %> <%= c.country %></p>
+    <% if (c.shipping) { %><h3>Livraison</h3><p><%= c.shipping.company %> <%= c.shipping.firstname %> <%= c.shipping.lastname %><br><%= c.shipping.address1 %> <%= c.shipping.address2 %><br><%= c.shipping.zip %> <%= c.shipping.city %> <%= c.shipping.country %></p><% } %>
+    <% if (c.notes) { %><p><em>Remarque :</em> <%= c.notes %></p><% } %>
+    <p class="small muted">CGV acceptées le <%= c.accepted_cgv_at %> (IP <%= c.ip %>)</p>
+  </div>
+  <div class="card">
+    <h2>Montants</h2>
+    <p>Total TTC : <strong><%= euro(order.total_ttc) %></strong> (HT <%= euro(order.total_ht) %>, TVA <%= euro(order.total_vat) %>)<br>Coût Realisaprint HT : <%= euro(order.supplier_total_ht) %><br>Marge HT : <%= euro(order.total_ht - order.supplier_total_ht) %></p>
+    <p>Paiement : <%= order.payment_provider %> <%= order.payment_id || '' %><br><% if (order.paid_at) { %>Payé le <%= new Date(order.paid_at).toLocaleString('fr-FR') %><% } %></p>
+    <% if (order.invoice_number) { %><p><a href="/commande/<%= order.reference %>/facture?t=<%= order.token %>" target="_blank">Facture <%= order.invoice_number %></a> · <a href="/commande/<%= order.reference %>?t=<%= order.token %>" target="_blank">Page client</a></p><% } %>
+    <% if (order.invoice_number) { %><p class="small">Invoice Ninja :
+      <% if (order.ninja_state === 'done') { %>✔ facture copiée<% if (order.ninja_synced_at) { %> le <%= new Date(order.ninja_synced_at).toLocaleString('fr-FR') %><% } %>
+      <% } else if (order.ninja_state === 'pending') { %>en attente d'envoi<%= ninjaEnabled ? '' : ' (envoi désactivé dans .env)' %>
+      <% } else if (order.ninja_state === 'error') { %><strong>erreur</strong> (<%= order.ninja_attempts %> essai<%= order.ninja_attempts > 1 ? 's' : '' %>) : <%= order.ninja_error %>
+      <% } else if (order.ninja_state === 'test') { %>non envoyée (paiement de test)
+      <% } else { %>non concernée (payée avant la copie automatique)<% } %></p>
+      <% if (ninjaEnabled && ['error', 'pending'].includes(order.ninja_state)) { %><form method="post" action="/admin/commandes/<%= order.id %>/invoiceninja"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-small btn-ghost">Envoyer à Invoice Ninja maintenant</button></form><% } %>
+    <% } %>
+    <form method="post" action="/admin/commandes/<%= order.id %>/statut" class="inline-forms"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <select name="status"><% Object.entries(statuses).forEach(function([k,l]){ %><option value="<%= k %>" <%= k === order.status ? 'selected' : '' %>><%= l %></option><% }) %></select>
+      <button class="btn btn-small btn-ghost">Changer le statut</button>
+    </form>
+  </div>
+</div>
+
+<h2>Lignes</h2>
+<% if (['paid','in_production'].includes(order.status) && order.items.some(i => i.supplier_state !== 'sent' || i.files_state === 'pending')) { %>
+<form method="post" action="/admin/commandes/<%= order.id %>/envoyer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-accent">Envoyer à Realisaprint (API<%= ftpConfigured ? ' + FTP' : '' %>)</button></form>
+<% if (!ftpConfigured) { %><p class="small muted">FTP non configuré : après création de la commande, transmettez les fichiers à Realisaprint manuellement (dossier = référence de la ligne).</p><% } %>
+<% } %>
+<% order.items.forEach(function(i){ %>
+<div class="card">
+  <h3><%= i.position %>. <%= i.title %> × <%= i.quantity %> – <%= euro(i.retail_ht) %> HT (coût <%= euro(i.supplier_ht) %>)</h3>
+  <p>Réf. Realisaprint : <code><%= i.rp_reference %></code> · Code de liaison : <code><%= i.code %></code> · Commande RP : <strong><%= i.rp_order_id || '—' %></strong><br>
+  Envoi commande : <%= i.supplier_state %> · Fichiers : <%= i.files_state %><% if (i.rp_status_label) { %> · Statut RP : <%= i.rp_status_label %> (<%= i.rp_status %>)<% } %></p>
+  <% if (i.last_error) { %><div class="alert alert-error small"><%= i.last_error %></div><% } %>
+  <details><summary>Configuration</summary><pre class="details"><%= i.details %></pre></details>
+  <ul><% i.uploaded.forEach(function(f){ %><li><a href="/admin/fichiers/<%= f.id %>"><%= f.original_name %></a> → <code><%= i.rp_reference %>/<%= f.folder %>/</code> (<%= Math.round(f.size/1024) %> Ko)</li><% }) %></ul>
+  <% if (i.supplier_state !== 'sent' || i.files_state !== 'sent') { %>
+  <form method="post" action="/admin/commandes/<%= order.id %>/ligne/<%= i.id %>/manuel" class="inline-forms"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input name="rp_order_id" placeholder="N° commande Realisaprint" value="<%= i.rp_order_id || '' %>"><button class="btn btn-small btn-ghost">Marquer comme transmis manuellement</button>
+  </form>
+  <% } %>
+</div>
+<% }) %>
+
+<div class="grid-2">
+  <div class="card"><h2>Notes internes</h2>
+    <form method="post" action="/admin/commandes/<%= order.id %>/notes"><input type="hidden" name="_csrf" value="<%= csrf %>"><textarea name="notes" rows="4"><%= order.admin_notes %></textarea><button class="btn btn-small">Enregistrer</button></form>
+  </div>
+  <div class="card"><h2>Historique</h2><ul class="small"><% events.forEach(function(e){ %><li><%= new Date(e.created_at).toLocaleString('fr-FR') %> – <%= e.message %></li><% }) %></ul></div>
+</div>
+<%- include('../partials/admin-footer') %>

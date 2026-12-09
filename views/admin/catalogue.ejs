@@ -1,0 +1,37 @@
+<%- include('../partials/admin-header') %>
+<h1>Catalogue</h1>
+<div class="toolbar">
+  <div><a class="btn" href="/admin/catalogue/realisaprint">Ajouter depuis Realisaprint</a> <a class="btn btn-ghost" href="/admin/catalogue/nouveau">Ajouter manuellement</a></div>
+  <div class="inline-forms">
+    <form method="post" action="/admin/catalogue/prix-depart"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-small btn-ghost">Recalculer les prix « à partir de »</button></form>
+    <form method="post" action="/admin/cache/vider"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-small btn-ghost">Vider le cache des prix et options</button></form>
+  </div>
+</div>
+<p class="chips">
+  <a class="chip <%= !filter ? 'active' : '' %>" href="/admin/catalogue">Tous (<%= counts.ok + counts.pending + counts.error + counts.off %>)</a>
+  <a class="chip <%= filter === 'ok' ? 'active' : '' %>" href="?etat=ok">Visibles (<%= counts.ok %>)</a>
+  <a class="chip <%= filter === 'pending' ? 'active' : '' %>" href="?etat=pending">En vérification (<%= counts.pending %>)</a>
+  <a class="chip <%= filter === 'error' ? 'active' : '' %>" href="?etat=error">Masqués : refusés par Realisaprint (<%= counts.error %>)</a>
+  <a class="chip <%= filter === 'off' ? 'active' : '' %>" href="?etat=off">Désactivés (<%= counts.off %>)</a>
+</p>
+<p class="small muted">Chaque produit est vérifié auprès de Realisaprint en arrière-plan (quelques minutes pour tout le catalogue, les clients restent prioritaires). Il n'est affiché sur le site que lorsque son prix a pu être calculé. Les produits refusés sont revérifiés chaque jour.<% if (checking) { %> <strong>Vérification en cours…</strong><% } %></p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Ordre</th><th>Image</th><th>Produit</th><th>Catégorie</th><th>ID produit / stock</th><th>À partir de (HT)</th><th>État</th><th></th></tr></thead>
+  <tbody>
+  <% items.forEach(function(p){ %>
+  <tr><td><%= p.position %></td><td><img src="<%= productCover(p) || '/static/img/products/default-v2.svg' %>" alt="" width="60" height="45" class="thumb"></td><td><strong><%= p.title %></strong><br><small>/produits/<%= p.slug %></small></td><td><%= p.category %></td><td><%= p.rp_product %> / <%= p.rp_stock %></td><td><%= p.from_ht ? euro(p.from_ht) + ' (' + p.from_qty + ' ex.)' : '–' %></td><td><% if (p.state === 'ok') { %>Visible<% } else if (p.state === 'pending') { %>En vérification<% } else if (p.state === 'error') { %><span title="<%= p.check_error %>">Masqué</span><br><small class="muted"><%= String(p.check_error || '').slice(0, 90) %></small><% } else { %>Désactivé<% } %><%= p.featured ? ' ★' : '' %></td>
+  <td><a href="/admin/catalogue/<%= p.id %>">Modifier</a> · <a href="/produits/<%= p.slug %>" target="_blank">Voir</a></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<h2 id="logo">Logo</h2>
+<div class="card">
+  <p class="small muted">Le logo principal s'affiche dans l'en-tête et sur les factures, la version claire dans le pied de page (fond foncé). SVG ou PNG transparent conseillé.</p>
+  <div class="logo-preview"><img src="<%= logo %>" alt="" height="40"> <span class="dark-bg"><img src="<%= logoLight %>" alt="" height="36"></span></div>
+  <form method="post" action="/admin/logo?_csrf=<%= csrf %>" enctype="multipart/form-data" class="inline-forms">
+    <select name="variant"><option value="main">Logo principal</option><option value="white">Logo version claire (pied de page)</option></select>
+    <input type="file" name="logo" accept=".svg,.png,.webp,.jpg,.jpeg" required>
+    <button class="btn btn-small">Envoyer</button>
+  </form>
+</div>
+<%- include('../partials/admin-footer') %>

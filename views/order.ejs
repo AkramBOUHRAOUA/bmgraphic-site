@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<section class="container page narrow">
+  <h1>Commande <%= order.reference %></h1>
+  <p>Passée le <%= new Date(order.created_at).toLocaleDateString('fr-FR') %> · Statut : <span class="status status-<%= order.status %>"><%= order.status_label %></span></p>
+  <% if (order.status === 'pending_payment') { %>
+    <div class="alert alert-info">Nous attendons la confirmation de votre paiement. Cette page se met à jour automatiquement en quelques instants.</div>
+    <form method="post" action="/commande/<%= order.reference %>/payer?t=<%= order.token %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn">Reprendre le paiement</button></form>
+  <% } else if (order.status === 'payment_failed') { %>
+    <div class="alert alert-error">Le paiement n'a pas abouti. Vous pouvez réessayer.</div>
+    <form method="post" action="/commande/<%= order.reference %>/payer?t=<%= order.token %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-accent">Payer ma commande</button></form>
+  <% } else { %>
+    <div class="alert alert-success">Merci ! Votre paiement a bien été reçu. Un e-mail de confirmation vous a été envoyé à <%= order.customer.email %>.</div>
+    <% if (order.invoice_number) { %><p><a class="btn btn-ghost" href="/commande/<%= order.reference %>/facture?t=<%= order.token %>" target="_blank">Voir / imprimer la facture <%= order.invoice_number %></a></p><% } %>
+  <% } %>
+
+  <% order.items.forEach(function(i){ %>
+  <article class="card">
+    <h2><%= i.title %> × <%= i.quantity %></h2>
+    <p class="muted">Délai : <%= i.delai %> · <%= euro(i.retail_ht) %> HT</p>
+    <% if (i.rp_status_label) { %><p>Suivi de production : <strong><%= i.rp_status_label %></strong></p><% } %>
+    <% if (i.tracking && i.tracking.sent) { %><p>Expédiée le <%= i.tracking.sent_date %> par <%= i.tracking.carrier %>. <% if (i.tracking.tracking_url) { %><a href="<%= i.tracking.tracking_url %>" target="_blank" rel="noopener">Suivre mon colis</a><% } else { %>N° de suivi : <%= i.tracking.tracking_numbers %><% } %></p><% } %>
+    <details><summary>Détails</summary><pre class="details"><%= i.details %></pre></details>
+    <p class="small">Fichiers reçus : <%= i.uploaded.map(u => u.original_name).join(', ') || '—' %></p>
+  </article>
+  <% }) %>
+  <%- include('partials/totals', { totals: { ht: order.total_ht, vat: order.total_vat, ttc: order.total_ttc } }) %>
+  <p class="small muted">Conservez ce lien pour suivre votre commande. Une question ? <a href="/contact">Contactez-nous</a> en indiquant la référence <%= order.reference %>.</p>
+</section>
+<% if (order.status === 'pending_payment') { %><meta name="auto-refresh" content="5"><% } %>
+<%- include('partials/footer') %>

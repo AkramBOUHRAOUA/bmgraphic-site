@@ -1,0 +1,16 @@
+<a class="product-card" href="/produits/<%= p.slug %>">
+  <div class="product-img">
+    <% if (p.badge) { %><span class="tag badge-tag"><%= p.badge %></span><% } %>
+    <img src="<%= productCover(p) || '/static/img/products/default-v2.svg' %>" alt="<%= p.title %>" loading="lazy" width="400" height="300">
+  </div>
+  <div class="product-body">
+    <% if (p.category) { %><span class="tag"><%= p.category %></span><% } %>
+    <h3><%= p.title %></h3>
+    <p><%= p.subtitle %></p>
+    <% if (p.from_ht) { %>
+      <div class="from-price">dès <%- price(p.from_ht) %><br><span class="muted">les <%= Number(p.from_qty).toLocaleString('fr-FR') %> ex., livraison incluse</span></div>
+    <% } else { %>
+      <span class="link-arrow from-price">Configurer et voir le prix →</span>
+    <% } %>
+  </div>
+</a>

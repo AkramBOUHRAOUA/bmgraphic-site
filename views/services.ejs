@@ -1,0 +1,70 @@
+<%- include('partials/header') %>
+<section class="hero hero-small">
+  <div class="container">
+    <div class="reveal">
+      <h1>Nos services d'agence <span class="script">your vision, perfected</span></h1>
+      <p class="lead">Un collectif d'experts qui réunit toutes les disciplines créatives : design, branding, web, contenu, marketing et production. Un seul interlocuteur, du logo jusqu'à l'impression.</p>
+      <div class="hero-cta"><a class="btn btn-lg" href="/devis">Demander un devis</a><a class="btn btn-lg btn-ghost" href="/produits">Commander une impression</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="kicker">Domaines de compétences</span><h2>Ce que nous faisons pour vous</h2></div></div>
+    <div class="service-grid reveal-stagger">
+      <div class="service" id="identite"><span class="ic"><svg class="icon"><use href="#i-palette"/></svg></span><h3>Identité visuelle</h3><p>Création de logo et de charte graphique pour une marque reconnaissable et cohérente sur tous vos supports.</p></div>
+      <div class="service" id="print"><span class="ic"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Design graphique print</h3><p>Flyers, brochures, plaquettes et affiches, conçus avec les logiciels leaders de la création graphique.</p></div>
+      <div class="service" id="illustration"><span class="ic"><svg class="icon"><use href="#i-pen"/></svg></span><h3>Illustration</h3><p>Motifs, personnages, illustrations jeunesse, storyboards, pictogrammes et signalétique.</p></div>
+      <div class="service" id="web"><span class="ic"><svg class="icon"><use href="#i-monitor"/></svg></span><h3>Sites web &amp; webdesign</h3><p>Sites institutionnels, blogs et sites de marque : design et développement, sur CMS ou sur mesure.</p></div>
+      <div class="service" id="covering"><span class="ic"><svg class="icon"><use href="#i-car"/></svg></span><h3>Covering</h3><p>Habillage de véhicules, vitrines et façades pour rendre votre marque visible partout.</p></div>
+      <div class="service" id="marketing"><span class="ic"><svg class="icon"><use href="#i-megaphone"/></svg></span><h3>Marketing</h3><p>Stratégie, contenus et campagnes pour faire connaître votre activité et attirer de nouveaux clients.</p></div>
+      <div class="service" id="photo"><span class="ic"><svg class="icon"><use href="#i-camera"/></svg></span><h3>Photo</h3><p>Photos de produits, de locaux et d'équipes pour vos supports print, votre site et vos réseaux.</p></div>
+      <div class="service" id="video"><span class="ic"><svg class="icon"><use href="#i-video"/></svg></span><h3>Vidéo &amp; spot vidéo</h3><p>Spots publicitaires et vidéos de présentation, du scénario au montage.</p></div>
+      <div class="service" id="3d"><span class="ic"><svg class="icon"><use href="#i-award"/></svg></span><h3>3D</h3><p>Modélisation et rendus 3D de produits, de stands et d'espaces.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container split">
+    <div class="reveal">
+      <img class="img-theme-light" src="<%= siteImg('services-competences-clair') %>" alt="Les domaines de compétences de BMGRAPHIC" width="640" height="480" loading="lazy">
+      <img class="img-theme-dark" src="<%= siteImg('services-competences-fonce') %>" alt="Les domaines de compétences de BMGRAPHIC" width="640" height="480" loading="lazy">
+    </div>
+    <div class="reveal">
+      <span class="kicker">Web design et multimédia</span>
+      <h2>Votre entreprise, à son plein potentiel en ligne</h2>
+      <p class="lead">Notre passion est d'aider les entreprises à prospérer en renforçant leur présence sur le web. Si vous cherchez une agence de création de sites qui vous comprend, vous êtes au bon endroit.</p>
+      <ul class="check-list"><li>Sites vitrines et sites de marque</li><li>Boutiques en ligne</li><li>Refonte et optimisation de sites existants</li></ul>
+      <a class="btn" href="/devis?type=Site%20web%20%2F%20webdesign">Parler de mon site</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flocage">
+  <div class="container split reverse">
+    <div class="reveal"><img class="photo-frame" src="<%= siteImg('services-flocage') %>" alt="T-shirt, tote bag, mug, casquette et carnet personnalisés à votre logo" width="640" height="480" loading="lazy"></div>
+    <div class="reveal">
+      <span class="kicker">Flocage et sérigraphie</span>
+      <h2>Votre logo sur vos textiles et objets</h2>
+      <p class="lead">Le flocage et la sérigraphie permettent d'imprimer un visuel sur presque tout support. C'est un excellent support de communication.</p>
+      <ul class="check-list">
+        <li>Vos équipes représentent votre entreprise, à votre logo</li>
+        <li>Cadeaux d'affaires et de fin d'année qui marquent vos partenaires</li>
+        <li>Une publicité directe auprès de nouveaux clients</li>
+      </ul>
+      <a class="btn" href="/devis?type=Flocage%20%2F%20s%C3%A9rigraphie%20textile">Demander un devis flocage</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div><h2>Parlons de votre projet</h2><p>Décrivez votre besoin en quelques lignes, nous revenons vers vous avec une proposition et un devis.</p></div>
+      <a class="btn btn-lg" href="/devis">Demander un devis</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<section class="container page narrow prose">
+  <h1>Politique de confidentialité</h1>
+  <p class="muted">Dernière mise à jour : <%= updated %></p>
+  <p><%= company.name %> attache une grande importance à la protection de vos données personnelles et respecte le Règlement général sur la protection des données (RGPD – Règlement UE 2016/679) et la loi Informatique et Libertés.</p>
+  <h2>Responsable du traitement</h2>
+  <p><%= company.name %>, <%= company.address %> – <a href="mailto:<%= company.email %>"><%= company.email %></a>.</p>
+  <h2>Données collectées et finalités</h2>
+  <table class="table">
+    <thead><tr><th>Finalité</th><th>Données</th><th>Base légale</th><th>Durée de conservation</th></tr></thead>
+    <tbody>
+      <tr><td>Gestion des commandes, fabrication, livraison, service client</td><td>Identité, société, coordonnées, adresses, contenu de la commande, fichiers d'impression</td><td>Exécution du contrat</td><td>Durée de la relation commerciale + 3 ans ; fichiers d'impression supprimés 6 mois après la commande</td></tr>
+      <tr><td>Facturation et comptabilité</td><td>Identité, adresse, montant, factures</td><td>Obligation légale</td><td>10 ans (art. L123-22 du Code de commerce)</td></tr>
+      <tr><td>Paiement</td><td>Référence de transaction (aucune donnée de carte n'est conservée par nous)</td><td>Exécution du contrat</td><td>Durée de la commande, puis archivage comptable</td></tr>
+      <tr><td>Réponse aux demandes de contact</td><td>Nom, e-mail, téléphone, message</td><td>Intérêt légitime</td><td>3 ans après le dernier contact</td></tr>
+      <tr><td>Sécurité du site (prévention de la fraude et des abus)</td><td>Adresse IP, journaux techniques</td><td>Intérêt légitime</td><td>12 mois maximum</td></tr>
+    </tbody>
+  </table>
+  <h2>Destinataires</h2>
+  <p>Vos données sont destinées à <%= company.name %> et, uniquement pour ce qui est nécessaire, à ses sous-traitants :</p>
+  <ul>
+    <li>notre imprimeur partenaire, pour la fabrication et l'expédition (nom, adresse et coordonnées de livraison, fichiers) ;</li>
+    <li>les transporteurs, pour la livraison ;</li>
+    <li>Mollie B.V. (Pays-Bas), pour le traitement sécurisé des paiements ;</li>
+    <li>notre hébergeur (<%= company.host.split('–')[0].trim() %>) et notre prestataire d'envoi d'e-mails.</li>
+  </ul>
+  <p>Vos données ne sont jamais vendues ni utilisées à des fins publicitaires. Si un sous-traitant est situé hors de l'Union européenne, le transfert est encadré par une décision d'adéquation (par exemple l'EU-US Data Privacy Framework) ou par des clauses contractuelles types de la Commission européenne.</p>
+  <h2>Sécurité</h2>
+  <p>Le site est servi exclusivement en HTTPS. Les accès d'administration sont protégés, les données sont hébergées sur un serveur sécurisé et sauvegardées régulièrement. Les paiements sont traités par un prestataire certifié PCI-DSS.</p>
+  <h2>Vos droits</h2>
+  <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition au traitement de vos données, ainsi que du droit de définir des directives relatives à leur sort après votre décès. Pour les exercer, écrivez-nous à <a href="mailto:<%= company.email %>"><%= company.email %></a> en précisant votre demande. Nous répondons dans un délai d'un mois. Les données de facturation ne peuvent pas être effacées avant la fin de la durée légale de conservation.</p>
+  <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" rel="noopener" target="_blank">www.cnil.fr</a>).</p>
+  <h2>Cookies</h2>
+  <p>Voir notre <a href="/cookies">politique de cookies</a>.</p>
+</section>
+<%- include('../partials/footer') %>

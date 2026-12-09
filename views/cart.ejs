@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <h1>Mon panier</h1>
+  <% if (!items.length) { %>
+    <p>Votre panier est vide.</p>
+    <p><a class="btn" href="/produits">Découvrir nos produits</a></p>
+  <% } else { %>
+  <div class="cart-layout">
+    <div class="cart-items">
+      <% items.forEach(function(item){ %>
+      <article class="card cart-item">
+        <header class="cart-item-head">
+          <div>
+            <h2><%= item.title %></h2>
+            <p class="muted">Quantité : <%= item.quantity %> · Délai : <%= item.delai %> (fabrication <%= item.delai_fab %> j, livraison <%= item.delai_liv %> j ouvrés)</p>
+          </div>
+          <div class="cart-price from-price"><%- price(item.retail_ht) %></div>
+        </header>
+        <details><summary>Détails</summary><pre class="details"><%= item.details %></pre></details>
+
+        <div class="files-block">
+          <h3>Vos fichiers d'impression</h3>
+          <p class="small"><a href="/panier/<%= item.key %>/gabarit"><svg class="icon"><use href="#i-download"/></svg> Télécharger le gabarit</a> · <a href="/preparer-vos-fichiers" target="_blank">Comment préparer mon fichier ?</a></p>
+          <% (item.files || []).forEach(function(spec, idx){ const up = item.uploaded.find(u => u.spec_index === idx); %>
+          <div class="file-slot <%= up ? 'done' : '' %>">
+            <div>
+              <strong><%= spec.type %></strong>
+              <div class="muted small">Format : <%= spec.width %> x <%= spec.height %> cm (fond perdu inclus) · <%= String(spec.ext).toUpperCase().replace(/,/g, ', ') %> · max <%= maxMb %> Mo</div>
+              <% if (up) { %><div class="file-ok">✔ <%= up.original_name %></div><% } %>
+            </div>
+            <div class="file-actions">
+              <form class="upload-form" method="post" enctype="multipart/form-data" action="/panier/<%= item.key %>/fichier/<%= idx %>?_csrf=<%= csrf %>">
+                <label class="btn btn-small <%= up ? 'btn-ghost' : '' %>">
+                  <%= up ? 'Remplacer' : 'Choisir un fichier' %>
+                  <input type="file" name="file" accept="<%= String(spec.ext).split(',').map(e => '.' + e.trim()).join(',') %>" class="file-input" required>
+                </label>
+                <noscript><button class="btn btn-small">Envoyer</button></noscript>
+                <progress max="100" value="0" hidden></progress>
+                <span class="upload-msg small"></span>
+              </form>
+              <% if (up) { %>
+              <form method="post" action="/panier/<%= item.key %>/fichier/<%= idx %>/supprimer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn small">Supprimer</button></form>
+              <% } %>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <form method="post" action="/panier/<%= item.key %>/supprimer" class="remove-form"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn">Retirer du panier</button></form>
+      </article>
+      <% }) %>
+    </div>
+    <aside class="card cart-summary">
+      <h2>Récapitulatif</h2>
+      <%- include('partials/totals', { totals }) %>
+      <% const missing = items.reduce((s, i) => s + i.missing, 0); %>
+      <% if (missing) { %><div class="alert alert-info small">Encore <%= missing %> fichier<%= missing > 1 ? 's' : '' %> à déposer avant de commander.</div><% } %>
+      <a class="btn btn-lg btn-block btn-accent <%= missing ? 'disabled' : '' %>" href="<%= missing ? '#' : '/commande' %>" <%= missing ? 'aria-disabled=true' : '' %>>Passer commande</a>
+      <p class="muted small">Les prix sont garantis 24 h après le calcul.</p>
+    </aside>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

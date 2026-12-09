@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<section class="container page contact-layout">
+  <div class="reveal">
+    <span class="kicker">Projet sur mesure</span>
+    <h1>Demander un devis</h1>
+    <p class="lead">Pour les services qui ne se commandent pas en ligne : logo, site web, covering, enseigne, flocage, photo, vidéo ou impression hors catalogue.</p>
+    <div class="alert alert-info"><p>Vous voulez des cartes de visite, flyers, bâches, stickers ou roll-up ? Le prix s'affiche directement en ligne : <a href="/produits">voir les produits</a>.</p></div>
+    <ul class="check-list">
+      <li>Réponse rapide, en jours ouvrés</li>
+      <li>Devis gratuit et sans engagement</li>
+      <li>Joignez un croquis, une photo ou un brief (25 Mo max)</li>
+    </ul>
+  </div>
+  <div class="card reveal">
+    <% if (sent) { %>
+      <div class="alert alert-success" role="status"><p><strong>Merci, votre demande a bien été envoyée.</strong></p><p>Nous l'étudions et revenons vers vous rapidement par e-mail ou par téléphone.</p></div>
+      <p><a class="btn" href="/">Retour à l'accueil</a></p>
+    <% } else { %>
+    <% if (errors.length) { %><div class="alert alert-error"><% errors.forEach(function(e){ %><p><%= e %></p><% }) %></div><% } %>
+    <form method="post" action="/devis?_csrf=<%= csrf %>" enctype="multipart/form-data">
+      <div class="hp" aria-hidden="true"><label>Site web <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="field"><label for="type">Type de projet</label>
+        <select id="type" name="type"><option value="">Choisir…</option><% types.forEach(function(t){ %><option <%= form.type === t ? 'selected' : '' %>><%= t %></option><% }) %></select>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="name">Nom et prénom *</label><input id="name" name="name" value="<%= form.name || '' %>" required autocomplete="name"></div>
+        <div class="field"><label for="company">Société</label><input id="company" name="company" value="<%= form.company || '' %>" autocomplete="organization"></div>
+        <div class="field"><label for="email">E-mail *</label><input id="email" type="email" name="email" value="<%= form.email || '' %>" required autocomplete="email"></div>
+        <div class="field"><label for="phone">Téléphone</label><input id="phone" type="tel" name="phone" value="<%= form.phone || '' %>" autocomplete="tel"></div>
+        <div class="field"><label for="budget">Budget indicatif</label><input id="budget" name="budget" value="<%= form.budget || '' %>" placeholder="ex. 500 €"></div>
+        <div class="field"><label for="deadline">Pour quand ?</label><input id="deadline" name="deadline" value="<%= form.deadline || '' %>" placeholder="ex. fin du mois"></div>
+      </div>
+      <div class="field"><label for="body">Votre projet *</label><textarea id="body" name="body" rows="6" required placeholder="Décrivez votre besoin : quantités, dimensions, supports, délais…"><%= form.body || '' %></textarea></div>
+      <div class="field"><label for="attachment">Pièce jointe (PDF, JPG, PNG, AI, PSD, ZIP – 25 Mo max)</label><input id="attachment" type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.webp,.ai,.eps,.psd,.svg,.zip"></div>
+      <label class="check small"><input type="checkbox" name="consent" required> J'accepte que mes données soient utilisées pour répondre à ma demande, conformément à la <a href="/confidentialite">politique de confidentialité</a>. *</label>
+      <button class="btn btn-lg">Envoyer ma demande</button>
+    </form>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= title %></title><link rel="stylesheet" href="<%= asset('css/invoice.css') %>"><meta name="robots" content="noindex"></head>
+<body>
+<div class="invoice">
+  <header>
+    <div><img class="logo" src="<%= logo %>" alt="<%= company.name %>" height="72">
+      <p><strong><%= company.name %></strong> – <%= company.legalForm %><% if (company.capital) { %> au capital de <%= company.capital %><% } %><br><%= company.address %><br>SIRET <%= company.siret %><% if (company.rcs) { %> – <%= company.rcs %><% } %><br><% if (company.vatNumber) { %>TVA intracommunautaire : <%= company.vatNumber %><br><% } %><%= company.email %> <%= company.phone %></p>
+    </div>
+    <div class="right">
+      <h1>FACTURE</h1>
+      <p>N° <strong><%= order.invoice_number %></strong><br>Date : <%= new Date(order.paid_at).toLocaleDateString('fr-FR') %><br>Commande : <%= order.reference %></p>
+    </div>
+  </header>
+  <% const c = order.customer; %>
+  <section class="client">
+    <h2>Facturé à</h2>
+    <p><% if (c.company) { %><strong><%= c.company %></strong><br><% } %><%= c.firstname %> <%= c.lastname %><br><%= c.address1 %><% if (c.address2) { %><br><%= c.address2 %><% } %><br><%= c.zip %> <%= c.city %> – <%= c.country %><% if (c.siret) { %><br>SIRET : <%= c.siret %><% } %><% if (c.vat_number) { %><br>TVA : <%= c.vat_number %><% } %></p>
+  </section>
+  <table>
+    <thead><tr><th>Désignation</th><th>Qté</th><th>Prix HT</th><th>TVA</th><th>Total HT</th></tr></thead>
+    <tbody>
+    <% order.items.forEach(function(i){ %>
+      <tr><td><strong><%= i.title %></strong><br><small><%= i.details.split('\n').slice(1).join(' · ') %></small><br><small>Livraison incluse</small></td><td><%= i.quantity %></td><td><%= euro(i.retail_ht) %></td><td><%= vatExempt ? '—' : '20 %' %></td><td><%= euro(i.retail_ht) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <table class="totals">
+    <tr><th>Total HT</th><td><%= euro(order.total_ht) %></td></tr>
+    <% if (!vatExempt) { %><tr><th>TVA 20 %</th><td><%= euro(order.total_vat) %></td></tr><% } %>
+    <tr class="grand"><th>Total <%= vatExempt ? '' : 'TTC' %></th><td><%= euro(order.total_ttc) %></td></tr>
+    <tr><th>Payé le <%= new Date(order.paid_at).toLocaleDateString('fr-FR') %> par carte (en ligne)</th><td>Acquittée</td></tr>
+  </table>
+  <footer>
+    <% if (vatExempt) { %><p>TVA non applicable, art. 293 B du CGI.</p><% } %>
+    <p>Facture acquittée. Pas d'escompte pour paiement anticipé. Pour les clients professionnels : en cas de retard de paiement, pénalités au taux de trois fois le taux d'intérêt légal et indemnité forfaitaire pour frais de recouvrement de 40 € (art. L441-10 du Code de commerce).</p>
+    <p><%- include('partials/mediation') %></p>
+  </footer>
+  <p class="no-print"><button type="button" id="print-btn">Imprimer / Enregistrer en PDF</button></p>
+</div>
+<script src="<%= asset('js/app.js') %>" defer></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+# BMGRAPHIC website
+# The app only listens on 127.0.0.1:3100 so it never clashes with your other containers
+# on the same server. Public access + HTTPS go through the nginx already
+# installed on the server: see deploy/install-nginx.sh.
+# (Only if ports 80/443 were free could you use the optional Caddy container:
+#  docker compose --profile caddy up -d)
+services:
+  web:
+    build: .
+    image: bmgraphic-site:latest
+    container_name: bmgraphic-web
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    ports:
+      - "127.0.0.1:3100:3000"
+    volumes:
+      - ./data:/data
+    networks: [bmgraphic]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bmgraphic-caddy
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SITE_DOMAIN=${SITE_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    networks: [bmgraphic]
+
+networks:
+  bmgraphic:
+    name: bmgraphic
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<% const f = form || {}; const v = (k) => f[k] || ''; %>
+<section class="container page">
+  <h1>Finaliser ma commande</h1>
+  <% if (errors.length) { %><div class="alert alert-error" role="alert"><ul><% errors.forEach(function(e){ %><li><%= e %></li><% }) %></ul></div><% } %>
+  <form method="post" action="/commande" class="checkout-layout">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div>
+      <fieldset class="card">
+        <legend>Vos coordonnées (facturation)</legend>
+        <div class="radio-row">
+          <label><input type="radio" name="type" value="particulier" <%= v('type') !== 'pro' ? 'checked' : '' %>> Particulier</label>
+          <label><input type="radio" name="type" value="pro" <%= v('type') === 'pro' ? 'checked' : '' %>> Professionnel</label>
+        </div>
+        <div class="grid-2 pro-only">
+          <div class="field"><label for="company">Société</label><input id="company" name="company" value="<%= v('company') %>" autocomplete="organization"></div>
+          <div class="field"><label for="siret">SIRET</label><input id="siret" name="siret" value="<%= v('siret') %>" inputmode="numeric"></div>
+          <div class="field"><label for="vat_number">N° TVA intracommunautaire</label><input id="vat_number" name="vat_number" value="<%= v('vat_number') %>"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="firstname">Prénom *</label><input id="firstname" name="firstname" value="<%= v('firstname') %>" required autocomplete="given-name"></div>
+          <div class="field"><label for="lastname">Nom *</label><input id="lastname" name="lastname" value="<%= v('lastname') %>" required autocomplete="family-name"></div>
+          <div class="field"><label for="email">E-mail *</label><input id="email" type="email" name="email" value="<%= v('email') %>" required autocomplete="email"></div>
+          <div class="field"><label for="phone">Téléphone *</label><input id="phone" type="tel" name="phone" value="<%= v('phone') %>" required autocomplete="tel"></div>
+        </div>
+        <div class="field"><label for="address1">Adresse *</label><input id="address1" name="address1" value="<%= v('address1') %>" required autocomplete="address-line1"></div>
+        <div class="field"><label for="address2">Complément d'adresse</label><input id="address2" name="address2" value="<%= v('address2') %>" autocomplete="address-line2"></div>
+        <div class="grid-3">
+          <div class="field"><label for="zip">Code postal *</label><input id="zip" name="zip" value="<%= v('zip') %>" required autocomplete="postal-code"></div>
+          <div class="field"><label for="city">Ville *</label><input id="city" name="city" value="<%= v('city') %>" required autocomplete="address-level2"></div>
+          <div class="field"><label for="country">Pays *</label><select id="country" name="country"><% countries.forEach(function(c){ %><option value="<%= c %>" <%= v('country') === c ? 'selected' : '' %>><%= c === 'FR' ? 'France' : c %></option><% }) %></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>Livraison</legend>
+        <label class="check"><input type="radio" name="shipping_same" value="1" <%= v('shipping_same') !== '0' ? 'checked' : '' %>> Livrer à l'adresse de facturation</label>
+        <label class="check"><input type="radio" name="shipping_same" value="0" <%= v('shipping_same') === '0' ? 'checked' : '' %>> Livrer à une autre adresse</label>
+        <div class="shipping-fields">
+          <div class="grid-2">
+            <div class="field"><label for="s_company">Société</label><input id="s_company" name="s_company" value="<%= v('s_company') %>"></div>
+            <div class="field"><label for="s_phone">Téléphone</label><input id="s_phone" name="s_phone" value="<%= v('s_phone') %>"></div>
+            <div class="field"><label for="s_firstname">Prénom *</label><input id="s_firstname" name="s_firstname" value="<%= v('s_firstname') %>"></div>
+            <div class="field"><label for="s_lastname">Nom *</label><input id="s_lastname" name="s_lastname" value="<%= v('s_lastname') %>"></div>
+          </div>
+          <div class="field"><label for="s_address1">Adresse *</label><input id="s_address1" name="s_address1" value="<%= v('s_address1') %>"></div>
+          <div class="field"><label for="s_address2">Complément</label><input id="s_address2" name="s_address2" value="<%= v('s_address2') %>"></div>
+          <div class="grid-3">
+            <div class="field"><label for="s_zip">Code postal *</label><input id="s_zip" name="s_zip" value="<%= v('s_zip') %>"></div>
+            <div class="field"><label for="s_city">Ville *</label><input id="s_city" name="s_city" value="<%= v('s_city') %>"></div>
+            <div class="field"><label for="s_country">Pays *</label><select id="s_country" name="s_country"><% countries.forEach(function(c){ %><option value="<%= c %>"><%= c === 'FR' ? 'France' : c %></option><% }) %></select></div>
+          </div>
+        </div>
+        <div class="field"><label for="notes">Remarque sur la commande</label><textarea id="notes" name="notes" rows="3" maxlength="1000"><%= v('notes') %></textarea></div>
+      </fieldset>
+    </div>
+
+    <aside class="card cart-summary">
+      <h2>Votre commande</h2>
+      <ul class="summary-list">
+        <% items.forEach(function(i){ %><li><span><%= i.title %> × <%= i.quantity %></span><span><%= euro(i.retail_ht) %> HT</span></li><% }) %>
+      </ul>
+      <%- include('partials/totals', { totals }) %>
+      <label class="check small"><input type="checkbox" name="cgv" required> J'ai lu et j'accepte les <a href="/cgv" target="_blank">conditions générales de vente</a> et la <a href="/confidentialite" target="_blank">politique de confidentialité</a>. *</label>
+      <label class="check small"><input type="checkbox" name="custom" required> Je reconnais que les produits étant imprimés selon mes spécifications, je ne bénéficie pas du droit de rétractation (art. L221-28 3° du Code de la consommation). *</label>
+      <button class="btn btn-lg btn-block btn-accent">Commander avec obligation de paiement</button>
+      <p class="muted small">Vous serez redirigé vers notre plateforme de paiement sécurisée. Vos données bancaires ne transitent jamais par notre site.</p>
+      <p class="muted small mediation-note"><strong>Médiation :</strong> <%- include('partials/mediation') %></p>
+    </aside>
+  </form>
+</section>
+<%- include('partials/footer') %>

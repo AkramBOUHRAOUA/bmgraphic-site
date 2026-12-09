@@ -1,0 +1,54 @@
+<%- include('../partials/admin-header') %>
+<p><a href="/admin/catalogue">← Catalogue</a></p>
+<h1><%= p.id ? 'Modifier' : 'Nouveau produit' %></h1>
+<form method="post" action="/admin/catalogue/enregistrer?_csrf=<%= csrf %>" enctype="multipart/form-data" class="card form-narrow">
+  <% if (p.id) { %><input type="hidden" name="id" value="<%= p.id %>"><% } %>
+  <div class="field"><label>Titre affiché *</label><input name="title" value="<%= p.title %>" required></div>
+  <div class="field"><label>Sous-titre</label><input name="subtitle" value="<%= p.subtitle || '' %>"></div>
+  <div class="grid-3">
+    <div class="field"><label>ID produit Realisaprint *</label><input name="rp_product" value="<%= p.rp_product %>" required inputmode="numeric"></div>
+    <div class="field"><label>ID stock *</label><input name="rp_stock" value="<%= p.rp_stock %>" required inputmode="numeric"></div>
+    <div class="field"><label>Catégorie</label><input name="category" value="<%= p.category || '' %>" placeholder="Cartes, Flyers et dépliants…"></div>
+  </div>
+  <div class="grid-2">
+    <div class="field"><label>Badge (optionnel)</label><input name="badge" value="<%= p.badge || '' %>" maxlength="30" placeholder="Nouveau, Best-seller…"></div>
+    <div class="field"><label>Adresse de la page (slug)</label><input name="slug" value="<%= p.slug || '' %>" placeholder="généré depuis le titre"></div>
+  </div>
+    <div class="field"><label>Description</label><textarea name="description" rows="5"><%= p.description || '' %></textarea></div>
+  <div class="grid-2">
+    <% if (p.id) { %><div class="field"><label>Photos</label><input type="hidden" name="image" value="<%= p.image || '' %>"><p class="small muted">Les photos de ce produit se gèrent dans la section <a href="#photos">Photos du produit</a>, sous ce formulaire.</p></div>
+    <% } else { %><div class="field"><label>Photo (JPG, PNG, WebP, SVG – 8 Mo max)</label><input type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp,.svg"><input type="hidden" name="image" value="<%= p.image || '' %>"><p class="small muted">D'autres photos pourront être ajoutées après l'enregistrement.</p></div><% } %>
+    <div class="field"><label>Ordre d'affichage</label><input name="position" value="<%= p.position %>" inputmode="numeric"><label class="check"><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Actif (affiché dès que Realisaprint calcule son prix)</label><label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> Produit phare (page d'accueil)</label></div>
+  </div>
+  <% if (p.id) { %><p class="small muted">État : <%= p.available ? 'visible, prix vérifié' : p.check_error ? 'masqué, refusé par Realisaprint : ' + p.check_error : 'en attente de vérification' %>.</p><% } %>
+  <button class="btn btn-lg">Enregistrer</button>
+</form>
+<% if (p.id) { const pics = productPhotos(p); %>
+<section class="card" id="photos">
+  <h2>Photos du produit <small class="muted">(<%= pics.length %>)</small></h2>
+  <p class="small muted">La première photo est celle du catalogue et de la page d'accueil ; toutes s'affichent sur la fiche du produit, avec des miniatures. Taille conseillée : 1200 × 900 px (format 4:3), JPG, PNG ou WebP, 8 Mo maximum.</p>
+  <% if (pics.length) { %>
+  <ol class="product-photos">
+    <% pics.forEach(function(src, i){ %>
+    <li>
+      <img src="<%= src %>" alt="" width="200" height="150" loading="lazy">
+      <% if (!i) { %><span class="status-pill on">Photo principale</span><% } %>
+      <form method="post" action="/admin/catalogue/<%= p.id %>/photos" class="photo-actions">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="src" value="<%= src %>">
+        <% if (i) { %><button class="link-btn" name="action" value="first">★ Principale</button><button class="link-btn" name="action" value="up" aria-label="Monter la photo <%= i + 1 %>">↑</button><% } %>
+        <% if (i < pics.length - 1) { %><button class="link-btn" name="action" value="down" aria-label="Descendre la photo <%= i + 1 %>">↓</button><% } %>
+        <button class="link-btn danger" name="action" value="remove" data-confirm="Retirer cette photo du produit ?">Retirer</button>
+      </form>
+    </li>
+    <% }) %>
+  </ol>
+  <% } else { %><p class="alert alert-info">Ce produit n'a aucune photo.</p><% } %>
+  <form method="post" action="/admin/catalogue/<%= p.id %>/photos/ajouter?_csrf=<%= csrf %>" enctype="multipart/form-data" class="photo-add">
+    <label>Ajouter des photos (plusieurs possibles) <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <button class="btn">Ajouter</button>
+  </form>
+  <% if (isManagedPhotos) { %><form method="post" action="/admin/catalogue/<%= p.id %>/photos/origine"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn" data-confirm="Revenir aux photos d'origine ? Les photos que vous avez ajoutées seront supprimées.">Remettre les photos d'origine</button></form><% } %>
+</section>
+<% } %>
+<% if (p.id) { %><form method="post" action="/admin/catalogue/<%= p.id %>/supprimer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn danger">Supprimer ce produit</button></form><% } %>
+<%- include('../partials/admin-footer') %>

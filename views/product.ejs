@@ -1,0 +1,98 @@
+<%- include('partials/header') %>
+<section class="container page product-page">
+  <nav class="breadcrumb"><a href="/">Accueil</a> / <a href="/produits">Produits</a> / <% if (product.category) { %><a href="/produits?categorie=<%= encodeURIComponent(product.category) %>"><%= product.category %></a> / <% } %><span><%= product.title %></span></nav>
+  <% const crumbs = [{ name: 'Accueil', url: baseUrl + '/' }, { name: 'Produits', url: baseUrl + '/produits' }];
+     if (product.category) crumbs.push({ name: product.category, url: baseUrl + '/produits?categorie=' + encodeURIComponent(product.category) });
+     crumbs.push({ name: product.title, url: baseUrl + '/produits/' + product.slug }); %>
+  <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })) }).replace(/</g, '\\u003c') %></script>
+  <div class="product-layout">
+    <div class="product-media reveal">
+      <% const pics = productPhotos(product); %>
+      <div class="main-img<%= pics.length > 1 ? ' main-img-gallery' : '' %>"><img src="<%= pics[0] || '/static/img/products/default-v2.svg' %>" alt="<%= product.title %>" width="600" height="450" data-gallery-main></div>
+      <% if (pics.length > 1) { %>
+      <div class="gallery-thumbs" role="group" aria-label="Photos du produit">
+        <% pics.forEach(function(src, i){ %><button type="button" data-gallery-src="<%= src %>" aria-label="Photo <%= i + 1 %> sur <%= pics.length %>"<% if (!i) { %> aria-current="true"<% } %>><img src="<%= src %>" alt="" width="96" height="72" loading="lazy"></button><% }) %>
+      </div>
+      <% } %>
+      <% if (product.category) { %><span class="kicker"><%= product.category %></span><% } %>
+      <h1><%= product.title %></h1>
+      <p class="lead"><%= product.subtitle %></p>
+      <% if (product.from_ht) { %><div class="from-price">dès <%- price(product.from_ht) %> <span class="muted">les <%= Number(product.from_qty).toLocaleString('fr-FR') %> ex., livraison incluse</span></div><% } %>
+      <div class="prose"><p><%= product.description %></p></div>
+      <ul class="checklist">
+        <li>Gabarit téléchargeable après le calcul du prix</li>
+        <li>Contrôle de votre fichier avant impression</li>
+        <li>Livraison suivie en France</li>
+      </ul>
+    </div>
+    <div class="configurator card reveal">
+      <h2>Configurer mon produit</h2>
+      <% if (unavailable || !options) { %>
+        <div class="alert alert-error">La configuration de ce produit est momentanément indisponible. Merci de réessayer dans quelques minutes ou de <a href="/devis">nous demander un devis</a>.</div>
+      <% } else { %>
+      <form id="config-form" data-slug="<%= product.slug %>" novalidate>
+        <% const isDelay = v => v.production_time === true || v.production_time === 'true';
+           const hasGrid = options.variables.some(isDelay) && options.variables.some(v => v.quantity === true || v.quantity === 'true') && ![264, 284].includes(Number(product.rp_product));
+           // With the price grid, the delay is chosen in the grid (Standard by default), not in the form.
+           const shownVar = v => !v.readonly && !(hasGrid && isDelay(v));
+           const main = options.variables.filter(v => v.area !== '2' && shownVar(v)); const extra = options.variables.filter(v => v.area === '2' && shownVar(v)); %>
+        <% function field(v) { %>
+          <div class="field" data-var="<%= v.id %>" <%= v.hidden ? 'hidden' : '' %>>
+            <label for="f-<%= v.id %>"><%= v.name %></label>
+            <% if (v.type === 'select') { %>
+              <select id="f-<%= v.id %>" name="<%= v.id %>">
+                <% Object.entries(v.values || {}).forEach(function([k, label]){ %><option value="<%= k %>" <%= String(k) === String(v.default) ? 'selected' : '' %>><%= label %></option><% }) %>
+              </select>
+            <% } else if (v.type === 'checkbox') { %>
+              <label class="check"><input type="checkbox" id="f-<%= v.id %>" name="<%= v.id %>" value="<%= Object.keys(v.values || {1:1})[0] %>" <%= String(v.default) !== '0' && v.default ? 'checked' : '' %>> <%= Object.values(v.values || {1:'Oui'})[0] %></label>
+            <% } else if (v.type === 'float') { %>
+              <input type="number" id="f-<%= v.id %>" name="<%= v.id %>" value="<%= v.default %>" min="<%= v.quantity ? 1 : 0 %>" step="<%= v.quantity ? 1 : 'any' %>" inputmode="decimal" <%= v.quantity ? 'data-quantity=1 list=qty-list' : '' %>>
+            <% } else { %>
+              <input type="text" id="f-<%= v.id %>" name="<%= v.id %>" value="<%= v.default || '' %>" maxlength="100">
+            <% } %>
+            <p class="field-msg" hidden></p>
+          </div>
+        <% } %>
+        <% main.forEach(field) %>
+        <% if (extra.length) { %>
+          <details class="extra-options"><summary>Options supplémentaires</summary><% extra.forEach(field) %></details>
+        <% } %>
+        <datalist id="qty-list"><% [25,50,100,250,500,1000,2500,5000].forEach(function(q){ %><option value="<%= q %>"><% }) %></datalist>
+        <button type="submit" class="btn btn-lg btn-block" id="quote-btn"><%= hasGrid ? 'Voir les prix et les délais' : 'Calculer mon prix' %></button>
+      </form>
+      <div id="quote-status" class="quote-status" hidden aria-live="polite"></div>
+      <div id="quote-grid" class="quote-grid" hidden>
+        <p class="grid-help small muted">Cliquez sur le prix qui vous convient : quantité et délai de livraison. Livraison incluse en France métropolitaine.</p>
+        <div class="grid-scroll"><table class="price-grid"><thead></thead><tbody></tbody></table></div>
+        <p class="small muted">Dates de livraison estimées en jours ouvrés, à partir du prochain jour ouvré, si vos fichiers sont validés.</p>
+      </div>
+      <div id="quote-result" class="quote-result" hidden>
+        <div class="price-box">
+          <% if (!vatExempt) { %>
+          <div class="price-main p-ttc"><span id="q-ttc"></span> <small>TTC</small></div>
+          <div class="price-main p-ht"><span id="q-ht"></span> <small>HT</small></div>
+          <div class="price-sub p-ttc">soit <span id="q-ht2"></span> HT + TVA <span id="q-vat"></span></div>
+          <div class="price-sub p-ht">soit <span id="q-ttc2"></span> TTC</div>
+          <% } else { %>
+          <div class="price-main"><span id="q-ht"></span></div>
+          <div class="price-sub">TVA non applicable, art. 293 B du CGI</div>
+          <% } %>
+          <div class="price-sub"><svg class="icon"><use href="#i-truck"/></svg> Livraison incluse en France métropolitaine</div>
+        </div>
+        <dl class="delays"><div><dt>Quantité</dt><dd id="q-qty"></dd></div><div><dt>Délai</dt><dd id="q-delai"></dd></div><div><dt>Fabrication</dt><dd id="q-fab"></dd></div><div><dt>Livraison</dt><dd id="q-liv"></dd></div></dl>
+        <details><summary>Récapitulatif de la configuration</summary><pre id="q-details" class="details"></pre></details>
+        <div id="q-files"></div>
+        <form method="post" action="/panier/ajouter">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="quote" id="q-id">
+          <input type="hidden" name="delay" id="q-delay">
+          <input type="hidden" name="qty" id="q-qty-in">
+          <button class="btn btn-lg btn-block btn-accent">Ajouter au panier</button>
+        </form>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<meta name="csrf-token" content="<%= csrf %>">
+<%- include('partials/footer') %>

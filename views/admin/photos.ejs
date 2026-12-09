@@ -1,0 +1,121 @@
+<%- include('../partials/admin-header') %>
+<h1>Photos du site</h1>
+<p class="muted">Chaque image modifiable du site, avec la taille conseillée. Formats : JPG, PNG, WebP (et SVG pour les illustrations), 8 Mo maximum. Pensez à compresser vos photos (par exemple sur squoosh.app) : une photo de 300 à 500 Ko suffit, le site reste rapide.</p>
+<nav class="photo-toc">
+  <a href="#galerie">Diaporama « Nos produits en photos »</a>
+  <a href="#videos">Vidéos TikTok</a>
+  <% groups.forEach(function(g){ %><a href="#g-<%= g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') %>"><%= g.name %></a><% }) %>
+  <a href="#produits">Photos des produits</a>
+  <a href="#logo">Logo</a>
+</nav>
+
+<section class="card" id="galerie">
+  <h2>Diaporama « Nos produits en photos » <small class="muted">(page d'accueil)</small></h2>
+  <p class="photo-size"><strong>Taille conseillée : <%= galleryW %> × <%= galleryH %> px</strong> (format 2:1 ; une photo 3:2 comme 1600 × 1067 convient aussi, elle sera un peu recadrée). Sur téléphone, la photo est recadrée au centre en 4:3 : gardez le sujet au milieu. Entre 6 et 15 photos, c'est l'idéal.</p>
+  <% if (gallery.source !== 'admin') { %>
+  <div class="alert alert-info">Le diaporama affiche pour l'instant <%= gallery.source === 'dossier' ? 'les photos du dossier public/img/atelier' : 'des photos de catégories en exemple' %>. Dès que vous ajoutez une photo ici, seules vos photos sont affichées.</div>
+  <% } %>
+  <form method="post" action="/admin/photos/galerie/ajouter?_csrf=<%= csrf %>" enctype="multipart/form-data" class="photo-add">
+    <label>Ajouter des photos (plusieurs possibles) <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <label>Légende (si une seule photo) <input type="text" name="caption" maxlength="60" placeholder="ex. Vitrine floquée, Marseille"></label>
+    <button class="btn">Ajouter</button>
+  </form>
+  <% if (gallery.source === 'admin') { %>
+  <ol class="photo-gallery">
+    <% gallery.items.forEach(function(ph, i){ %>
+    <li>
+      <img src="<%= ph.src %>" alt="" width="320" height="140" loading="lazy">
+      <form method="post" action="/admin/photos/galerie/<%= ph.file %>" class="photo-caption">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="text" name="caption" value="<%= ph.alt %>" maxlength="60" placeholder="Légende (facultative)" aria-label="Légende de la photo <%= i + 1 %>">
+        <button class="btn btn-small btn-ghost" name="action" value="caption">Enregistrer</button>
+      </form>
+      <form method="post" action="/admin/photos/galerie/<%= ph.file %>" class="photo-actions">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <span class="muted small">Position <%= i + 1 %></span>
+        <% if (i > 0) { %><button class="link-btn" name="action" value="up">↑ Monter</button><% } %>
+        <% if (i < gallery.items.length - 1) { %><button class="link-btn" name="action" value="down">↓ Descendre</button><% } %>
+        <button class="link-btn danger" name="action" value="delete" data-confirm="Retirer cette photo du diaporama ?">Retirer</button>
+      </form>
+    </li>
+    <% }) %>
+  </ol>
+  <% } %>
+</section>
+
+<section class="card" id="videos">
+  <h2>Vidéos TikTok <small class="muted">(page d'accueil)</small></h2>
+  <form method="post" action="/admin/videos/affichage" class="video-toggle">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <span class="status-pill <%= videosVisible ? 'on' : 'off' %>"><%= videosVisible ? 'Section affichée sur l\'accueil' : 'Section masquée sur l\'accueil' %></span>
+    <% if (videosVisible) { %><button class="btn btn-small btn-ghost" name="visible" value="0">Masquer la section vidéos</button><% } else { %><button class="btn btn-small" name="visible" value="1">Afficher la section vidéos</button><% } %>
+      </form>
+  <h3>Vidéos affichées <small class="muted">(<%= videos.length %> sur <%= videosMax %> maximum, dans l'ordre du site)</small></h3>
+  <form method="post" action="/admin/videos/ajouter" class="photo-add video-add">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Ajouter une vidéo : lien TikTok <input type="url" name="url" required placeholder="https://www.tiktok.com/@bmgraphicfr/video/…" pattern="https?://(www\.|m\.)?tiktok\.com/@.+/video/[0-9]+.*"></label>
+    <button class="btn"<%= videos.length >= videosMax ? ' disabled' : '' %>>Ajouter la vidéo</button>
+  </form>
+  <p class="small muted">Copiez le lien depuis TikTok sur ordinateur (barre d'adresse de la vidéo). Chaque vidéo ajoutée crée son emplacement de couverture plus bas, dans « Couvertures des vidéos TikTok ». Optionnel : envoyez aussi son <strong>fichier MP4</strong> pour que le site la lise lui-même, sans le lecteur de TikTok (format portrait 9:16, 100 Mo maximum).</p>
+  <% if (!videos.length) { %><div class="alert alert-info">Aucune vidéo : la section n'apparaît pas sur l'accueil.</div><% } %>
+  <div class="photo-slots">
+    <% videos.forEach(function(v, i){ %>
+    <article class="photo-slot">
+      <div class="photo-thumb portrait"><% if (v.video) { %><video src="<%= v.video %>#t=0.5" muted playsinline preload="metadata"></video><% } else if (v.thumb) { %><img src="<%= v.thumb %>" alt="" loading="lazy"><% } else { %><span class="muted small">Pas de couverture</span><% } %></div>
+      <div class="photo-info">
+        <strong>Position <%= i + 1 %></strong>
+        <% if (v.title) { %><span class="small"><%= v.title %></span><% } %>
+        <span class="small"><%= v.video ? 'Lue par le site (fichier MP4)' : 'Lue par TikTok' %> · <a href="<%= v.url %>" target="_blank" rel="noopener">voir sur TikTok</a></span>
+        <form method="post" action="/admin/videos/<%= v.id %>/liste" class="photo-actions">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <% if (i > 0) { %><button class="link-btn" name="action" value="up">↑ Monter</button><% } %>
+          <% if (i < videos.length - 1) { %><button class="link-btn" name="action" value="down">↓ Descendre</button><% } %>
+          <a class="link-btn" href="#tiktok-<%= v.id %>">Couverture</a>
+          <button class="link-btn danger" name="action" value="remove" data-confirm="Retirer cette vidéo du site ? Son fichier MP4 et sa couverture seront aussi supprimés.">Retirer la vidéo</button>
+        </form>
+        <form method="post" action="/admin/videos/<%= v.id %>?_csrf=<%= csrf %>" enctype="multipart/form-data" class="photo-upload">
+          <input type="file" name="video" accept="video/mp4" required aria-label="Fichier MP4 de la vidéo en position <%= i + 1 %>">
+          <button class="btn btn-small btn-ghost"><%= v.video ? 'Remplacer le MP4' : 'Envoyer le MP4' %></button>
+        </form>
+        <% if (v.video) { %><form method="post" action="/admin/videos/<%= v.id %>/retirer"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn danger" data-confirm="Retirer ce fichier vidéo ?">Retirer le fichier MP4</button></form><% } %>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+</section>
+
+<% groups.forEach(function(g){ %>
+<section class="card" id="g-<%= g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') %>">
+  <h2><%= g.name %></h2>
+  <div class="photo-slots">
+    <% g.items.forEach(function(s){ %>
+    <article class="photo-slot" id="<%= s.key %>">
+      <div class="photo-thumb<%= s.h > s.w ? ' portrait' : '' %>"><% if (s.url) { %><img src="<%= s.url %>" alt="" loading="lazy"><% } else { %><span class="muted small">Aucune image</span><% } %></div>
+      <div class="photo-info">
+        <strong><%= s.label %></strong>
+        <span class="photo-size">Taille conseillée : <strong><%= s.w %> × <%= s.h %> px</strong></span>
+        <% if (s.note) { %><span class="small muted"><%= s.note %></span><% } %>
+        <span class="small"><%= s.custom ? 'Image personnalisée' + (s.size ? ' (' + s.size.w + ' × ' + s.size.h + ' px)' : '') : 'Image d\'origine' %> · <a href="<%= s.where %>" target="_blank" rel="noopener">voir sur le site</a></span>
+        <form method="post" action="/admin/photos/<%= s.key %>?_csrf=<%= csrf %>" enctype="multipart/form-data" class="photo-upload">
+          <input type="file" name="photo" accept="<%= (s.formats || ['jpg','png','webp','svg']).map(function(e){ return e === 'jpg' ? 'image/jpeg' : e === 'svg' ? 'image/svg+xml' : 'image/' + e; }).join(',') %>" required aria-label="Nouvelle image pour <%= s.label %>">
+          <button class="btn btn-small">Remplacer</button>
+        </form>
+        <% if (s.custom) { %><form method="post" action="/admin/photos/<%= s.key %>/defaut"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn">Remettre l'image d'origine</button></form><% } %>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+</section>
+<% }) %>
+
+<section class="card" id="produits">
+  <h2>Photos des produits</h2>
+  <p><strong>Taille conseillée : 1200 × 900 px</strong> (format 4:3), produit centré, fond uni de préférence.</p>
+  <p>Elles se changent fiche par fiche : <a href="/admin/catalogue">Catalogue</a> → « Modifier » sur le produit → champ « Image ».</p>
+</section>
+<section class="card" id="logo">
+  <h2>Logo</h2>
+  <p><strong>Taille conseillée : 480 × 480 px</strong> minimum, PNG transparent ou SVG, en deux versions (normale et claire pour les fonds foncés).</p>
+  <p>Il se change dans <a href="/admin/catalogue#logo">Catalogue → Logo</a>.</p>
+</section>
+<%- include('../partials/admin-footer') %>

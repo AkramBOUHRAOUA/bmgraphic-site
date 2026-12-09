@@ -1,0 +1,27 @@
+<%- include('../partials/admin-header') %>
+<h1>Commandes</h1>
+<div class="stats">
+  <div class="card stat"><span>Commandes payées (30 j)</span><strong><%= stats.n %></strong></div>
+  <div class="card stat"><span>Chiffre d'affaires HT (30 j)</span><strong><%= euro(stats.ca) %></strong></div>
+  <div class="card stat"><span>Coût Realisaprint HT (30 j)</span><strong><%= euro(stats.cost) %></strong></div>
+  <div class="card stat"><span>Marge brute HT (30 j)</span><strong><%= euro(stats.ca - stats.cost) %></strong></div>
+</div>
+<div class="toolbar">
+  <div class="chips">
+    <a class="chip <%= !status ? 'active' : '' %>" href="/admin">Récentes</a>
+    <% Object.entries(statuses).forEach(function([k, l]){ %><a class="chip <%= status === k ? 'active' : '' %>" href="/admin?status=<%= k %>"><%= l %></a><% }) %>
+  </div>
+  <form method="post" action="/admin/sync"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-small btn-ghost">Actualiser les suivis Realisaprint</button></form>
+</div>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Total TTC</th><th>Coût RP HT</th><th>Statut</th></tr></thead>
+  <tbody>
+  <% orders.forEach(function(o){ %>
+    <tr><td><a href="/admin/commandes/<%= o.id %>"><%= o.reference %></a></td><td><%= new Date(o.created_at).toLocaleString('fr-FR') %></td><td><%= o.customer.company || '' %> <%= o.customer.firstname %> <%= o.customer.lastname %></td><td><%= euro(o.total_ttc) %></td><td><%= euro(o.supplier_total_ht) %></td><td><span class="status status-<%= o.status %>"><%= o.label %></span></td></tr>
+  <% }) %>
+  <% if (!orders.length) { %><tr><td colspan="6">Aucune commande.</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/admin-footer') %>

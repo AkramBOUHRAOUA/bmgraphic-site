@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <nav class="breadcrumb"><a href="/">Accueil</a> / <% if (currentCategory || q) { %><a href="/produits">Produits</a> / <span><%= q ? 'Recherche' : currentCategory %></span><% } else { %><span>Produits</span><% } %></nav>
+  <% const catImg = currentCategory ? catImage(currentCategory) : ''; %>
+  <div class="page-head reveal <%= catImg ? 'page-head-cat' : '' %>">
+    <div>
+      <h1><%= title %></h1>
+      <p>Prix calculés en direct, livraison incluse en France. Besoin d'autre chose ? <a href="/devis">Demandez un devis</a>.</p>
+    </div>
+    <% if (catImg) { %><img class="cat-hero" src="<%= catImg %>" alt="" width="320" height="240"><% } %>
+  </div>
+  <% if (categories.length && !q) { %>
+  <div class="cat-pills reveal">
+    <a class="chip <%= !currentCategory ? 'active' : '' %>" href="/produits">Tout</a>
+    <% categories.forEach(function(c){ %>
+    <a class="chip <%= c.name === currentCategory ? 'active' : '' %>" href="/produits?categorie=<%= encodeURIComponent(c.name) %>"><svg class="icon"><use href="#i-<%= c.icon %>"/></svg><%= c.name %> <span class="count"><%= c.count %></span></a>
+    <% }) %>
+  </div>
+  <% } %>
+  <div class="result-bar">
+    <strong><%= products.length %> produit<%= products.length > 1 ? 's' : '' %></strong>
+    <% if (currentCategory || q) { %><a class="chip" href="/produits">Effacer le filtre ✕</a><% } %>
+  </div>
+  <% if (groups) { %>
+    <% groups.forEach(function(g){ %>
+    <section class="cat-group">
+      <div class="cat-group-head reveal">
+        <a class="cat-group-title" href="/produits?categorie=<%= encodeURIComponent(g.name) %>">
+          <% if (g.image) { %><img src="<%= g.image %>" alt="" width="96" height="72" loading="lazy"><% } %>
+          <span><h2><%= g.name %></h2><small><%= g.count %> produit<%= g.count > 1 ? 's' : '' %></small></span>
+        </a>
+        <% if (g.products.length > 4) { %><a class="link-anim" href="/produits?categorie=<%= encodeURIComponent(g.name) %>">Voir les <%= g.products.length %> produits</a><% } %>
+      </div>
+      <div class="product-grid reveal-stagger">
+        <% g.products.slice(0, 4).forEach(function(p){ %><%- include('partials/product-card', { p }) %><% }) %>
+      </div>
+    </section>
+    <% }) %>
+  <% } else { %>
+  <div class="product-grid reveal-stagger">
+    <% products.forEach(function(p){ %><%- include('partials/product-card', { p }) %><% }) %>
+  </div>
+  <% } %>
+  <% if (!products.length) { %>
+  <div class="card"><p>Aucun produit ne correspond<%= q ? ' à « ' + q + ' »' : '' %>.</p><p><a class="btn" href="/produits">Voir tous les produits</a> <a class="btn btn-ghost" href="/devis">Demander un devis</a></p></div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

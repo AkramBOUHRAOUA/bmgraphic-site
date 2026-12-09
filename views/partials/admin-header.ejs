@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" class="no-js" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title><%= title %> | Admin <%= company.name %></title>
+  <script src="<%= asset('js/theme.js') %>"></script>
+  <link rel="icon" href="/static/img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="<%= asset('css/style.css') %>"><link rel="stylesheet" href="/brand.css">
+</head>
+<body class="admin">
+<%- include('icons') %>
+<header class="site-header admin-header"><div class="container"><div class="header-top">
+  <a class="logo" href="/admin" aria-label="Administration">
+    <img class="logo-light" src="<%= logo %>" alt="<%= company.name %>" width="44" height="44">
+    <img class="logo-dark" src="<%= logoLight %>" alt="<%= company.name %>" width="44" height="44">
+    <span class="tag">Admin</span>
+  </a>
+  <nav class="admin-nav"><a href="/admin">Commandes</a><a href="/admin/catalogue">Catalogue</a><a href="/admin/photos">Photos du site</a><a href="/admin/messages">Messages</a><a href="/" target="_blank" rel="noopener">Voir le site</a></nav>
+  <button type="button" class="icon-btn theme-toggle" aria-label="Changer de thème clair / foncé"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+</div></div></header>
+<main class="container page">
+<% if (mock) { %><div class="alert alert-info">Mode démonstration (REALISAPRINT_MOCK=1) : données Realisaprint fictives.</div><% } %>
+<% if (flash) { %><div class="alert alert-<%= flash.type %>" role="status"><%= flash.message %></div><% } %>

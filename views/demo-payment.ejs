@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<section class="container narrow page">
+  <h1>Paiement de démonstration</h1>
+  <div class="alert alert-info">Cette page remplace la page de paiement Mollie en mode test. Aucun argent n'est débité.</div>
+  <p>Commande <strong><%= order.reference %></strong> – montant : <strong><%= euro(order.total_ttc) %></strong></p>
+  <form method="post" action="/paiement/demo/<%= order.reference %>?t=<%= order.token %>" class="inline-forms">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-accent" name="action" value="pay">Simuler un paiement réussi</button>
+    <button class="btn btn-ghost" name="action" value="fail">Simuler un échec</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

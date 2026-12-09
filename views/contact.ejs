@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<section class="container page contact-layout">
+  <div class="reveal">
+    <span class="kicker">Contact</span>
+    <h1>Parlons-en</h1>
+    <p class="lead">Une question sur une commande, un fichier ou un produit ? Écrivez-nous, nous répondons en jours ouvrés.</p>
+    <ul class="contact-list">
+      <li><svg class="icon"><use href="#i-pin"/></svg><span><strong><%= company.name %></strong><br><%= company.address %></span></li>
+      <li><svg class="icon"><use href="#i-mail"/></svg><a href="mailto:<%= company.email %>"><%= company.email %></a></li>
+      <% if (company.phone) { %><li><svg class="icon"><use href="#i-phone"/></svg><a href="tel:<%= company.phone.replace(/\s/g,'') %>"><%= company.phone %></a></li><% } %>
+      <% if (company.hours) { %><li><svg class="icon"><use href="#i-clock"/></svg><span><%= company.hours %></span></li><% } %>
+      <% if (company.whatsapp) { %><li><svg class="icon"><use href="#i-whatsapp"/></svg><a href="<%= company.whatsapp %>" target="_blank" rel="noopener">WhatsApp</a></li><% } %>
+    </ul>
+    <div class="socials">
+      <% if (company.facebook) { %><a href="<%= company.facebook %>" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon"><use href="#i-facebook"/></svg></a><% } %>
+      <% if (company.instagram) { %><a href="<%= company.instagram %>" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a><% } %>
+    </div>
+    <p class="small muted">Un projet sur mesure (logo, site web, covering, flocage…) ? Utilisez plutôt le <a href="/devis">formulaire de devis</a>.</p>
+  </div>
+  <div class="card reveal">
+    <% if (sent) { %>
+      <div class="alert alert-success" role="status">Merci, votre message a bien été envoyé. Nous vous répondons rapidement.</div>
+    <% } else { %>
+    <% if (errors.length) { %><div class="alert alert-error"><% errors.forEach(function(e){ %><p><%= e %></p><% }) %></div><% } %>
+    <form method="post" action="/contact">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="hp" aria-hidden="true"><label>Site web <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="grid-2">
+        <div class="field"><label for="name">Nom *</label><input id="name" name="name" value="<%= form.name || '' %>" required autocomplete="name"></div>
+        <div class="field"><label for="email">E-mail *</label><input id="email" type="email" name="email" value="<%= form.email || '' %>" required autocomplete="email"></div>
+        <div class="field"><label for="phone">Téléphone</label><input id="phone" type="tel" name="phone" value="<%= form.phone || '' %>" autocomplete="tel"></div>
+        <div class="field"><label for="subject">Sujet</label><input id="subject" name="subject" value="<%= form.subject || '' %>"></div>
+      </div>
+      <div class="field"><label for="body">Message *</label><textarea id="body" name="body" rows="6" required><%= form.body || '' %></textarea></div>
+      <label class="check small"><input type="checkbox" name="consent" required> J'accepte que mes données soient utilisées pour répondre à ma demande, conformément à la <a href="/confidentialite">politique de confidentialité</a>. *</label>
+      <button class="btn btn-lg">Envoyer</button>
+    </form>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

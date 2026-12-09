@@ -1,0 +1,198 @@
+<%- include('partials/header') %>
+<section class="hero hero-v2">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy reveal">
+      <h1>Vos impressions pro, <span class="hl">livrées partout</span> en France</h1>
+      <span class="script hero-script">your vision, perfected</span>
+      <p class="lead">Cartes de visite, flyers, bâches, stickers, roll-up, textile, objets publicitaires… Configurez votre produit, voyez le prix tout de suite, déposez votre fichier et payez en ligne.</p>
+      <div class="hero-cta">
+        <a class="btn btn-lg" href="/produits">Voir les produits <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-lg btn-glass" href="/devis">Demander un devis</a>
+      </div>
+      <ul class="hero-stats">
+        <% if (productCount >= 20) { %><li><strong><%= Math.floor(productCount / 10) * 10 %>+</strong><span>produits à configurer</span></li><% } %>
+        <li><strong>0 €</strong><span>de frais de livraison</span></li>
+        <li><strong>100 %</strong><span>paiement sécurisé</span></li>
+      </ul>
+    </div>
+    <div class="hero-map-wrap">
+      <%- include('partials/hero-map') %>
+      <div class="hero-map-badge" aria-hidden="true"><svg class="icon"><use href="#i-truck"/></svg><span><strong>Imprimé à Marseille</strong><small>livré partout en France</small></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <% const words = ['Cartes de visite', 'Flyers', 'Brochures', 'Bâches', 'Roll-up', 'Stickers', 'Identité visuelle', 'Covering', 'Flocage', 'Webdesign']; %>
+  <% [0, 1].forEach(function(){ words.forEach(function(w){ %><span><%= w %></span><% }) }) %>
+</div></div>
+
+<section class="section trust-section">
+  <div class="container trust-strip reveal-stagger">
+    <div class="trust-item"><span class="ic"><svg class="icon"><use href="#i-award"/></svg></span><div><h3>Qualité professionnelle</h3><p>Offset et numérique sur des supports sélectionnés.</p></div></div>
+    <div class="trust-item"><span class="ic"><svg class="icon"><use href="#i-download"/></svg></span><div><h3>Gabarits fournis</h3><p>Le gabarit exact de votre produit, prêt à remplir.</p></div></div>
+    <div class="trust-item"><span class="ic"><svg class="icon"><use href="#i-truck"/></svg></span><div><h3>Livraison incluse</h3><p>Délais de fabrication et de livraison affichés.</p></div></div>
+    <div class="trust-item"><span class="ic"><svg class="icon"><use href="#i-lock"/></svg></span><div><h3>Paiement sécurisé</h3><p>Carte, Apple Pay, Google Pay via Mollie.</p></div></div>
+  </div>
+</section>
+
+<% if (categories.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="kicker">Catalogue</span><h2>Que voulez-vous imprimer ?</h2></div>
+      <a class="link-pill" href="/produits">Tous les produits <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="cat-bento reveal-stagger">
+      <% categories.forEach(function(c){ %>
+      <a class="cat-card" href="/produits?categorie=<%= encodeURIComponent(c.name) %>">
+        <span class="cat-card-img"><% if (c.image) { %><img src="<%= c.image %>" alt="" width="400" height="300" loading="lazy"><% } else { %><svg class="icon"><use href="#i-<%= c.icon %>"/></svg><% } %></span>
+        <span class="cat-card-body"><strong><%= c.name %></strong><span class="count"><%= c.count %> produit<%= c.count > 1 ? 's' : '' %></span><span class="go"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (products.length) { %>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="kicker">Les incontournables</span><h2>Nos produits phares</h2><p>Prix calculés en direct, fabrication professionnelle, livraison incluse.</p></div>
+      <a class="link-pill" href="/produits">Voir tout le catalogue <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="product-grid product-rail reveal-stagger">
+      <% products.slice(0, 8).forEach(function(p){ %><%- include('partials/product-card', { p }) %><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (gallery.items.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="kicker">En vrai</span><h2>Nos produits en photos</h2><p>Un aperçu de ce que nous imprimons, photo par photo.</p></div>
+      <% if (company.instagram) { %><a class="link-pill" href="<%= company.instagram %>" target="_blank" rel="noopener">Plus sur Instagram <svg class="icon"><use href="#i-arrow"/></svg></a><% } %>
+    </div>
+    <div class="at-slider reveal" data-slider aria-roledescription="carrousel" aria-label="Nos produits en photos">
+      <div class="at-slides" tabindex="0">
+        <% gallery.items.forEach(function(ph, i){ %>
+        <figure class="at-slide" role="group" aria-roledescription="diapositive" aria-label="<%= i + 1 %> sur <%= gallery.items.length %>">
+          <img src="<%= ph.src %>" alt="<%= ph.alt %>" width="1600" height="800"<% if (i) { %> loading="lazy"<% } %>>
+          <% if (ph.alt) { %><figcaption><%= ph.alt %></figcaption><% } %>
+        </figure>
+        <% }) %>
+      </div>
+      <button type="button" class="at-slider-btn prev" aria-label="Photo précédente"><svg class="icon"><use href="#i-arrow"/></svg></button>
+      <button type="button" class="at-slider-btn next" aria-label="Photo suivante"><svg class="icon"><use href="#i-arrow"/></svg></button>
+      <div class="at-dots" role="group" aria-label="Choisir une photo">
+        <% gallery.items.forEach(function(ph, i){ %><button type="button" aria-label="Photo <%= i + 1 %>"<% if (!i) { %> aria-current="true"<% } %>></button><% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="container showcase">
+    <article class="show-card show-light reveal">
+      <div class="show-copy">
+        <span class="kicker">Impression petit format</span>
+        <h2>Le bon papier, la bonne finition</h2>
+        <p>Un large choix de formats, de papiers et de finitions, au meilleur rapport qualité prix.</p>
+        <ul class="pill-list"><li>Cartes de visite</li><li>Flyers</li><li>Dépliants</li><li>Brochures</li><li>Catalogues</li></ul>
+        <a class="btn" href="/produits?categorie=Cartes">Commander mes cartes <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="show-media"><img src="/static/img/illus/petit-format.webp" alt="Cartes de visite et flyers imprimés par BMGRAPHIC" width="534" height="800" loading="lazy"></div>
+    </article>
+    <article class="show-card show-dark reveal">
+      <div class="show-copy">
+        <span class="kicker">Impression grand format</span>
+        <h2>Visible de loin, fait pour durer</h2>
+        <p>Une gamme d'impression numérique de haute qualité sur de nombreux supports.</p>
+        <ul class="pill-list"><li>Bâches</li><li>Banderoles</li><li>Roll-up</li><li>Autocollants</li><li>One way</li></ul>
+        <a class="btn" href="/produits?categorie=B%C3%A2ches%20et%20stands">Voir le grand format <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="show-media"><img src="/static/img/illus/grand-format.webp" alt="Bâches et banderoles grand format" width="534" height="800" loading="lazy"></div>
+    </article>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="kicker">Agence BMGRAPHIC</span><h2>Bien plus qu'une imprimerie</h2><p>Un collectif créatif pour votre image, du logo au site web.</p></div>
+      <a class="link-pill" href="/services">Tous nos services <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="service-grid reveal-stagger">
+      <a class="service" href="/services#identite"><span class="ic"><svg class="icon"><use href="#i-palette"/></svg></span><h3>Identité visuelle</h3><p>Logo, charte graphique, flyers, brochures, plaquettes et affiches.</p><span class="more">Découvrir <svg class="icon"><use href="#i-arrow"/></svg></span></a>
+      <a class="service" href="/services#web"><span class="ic"><svg class="icon"><use href="#i-monitor"/></svg></span><h3>Sites web &amp; webdesign</h3><p>Sites vitrines, blogs et sites de marque, design et développement.</p><span class="more">Découvrir <svg class="icon"><use href="#i-arrow"/></svg></span></a>
+      <a class="service" href="/services#flocage"><span class="ic"><svg class="icon"><use href="#i-shirt"/></svg></span><h3>Flocage &amp; sérigraphie</h3><p>Textiles et objets à votre logo pour vos équipes et vos clients.</p><span class="more">Découvrir <svg class="icon"><use href="#i-arrow"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<% if (videos.length) { %>
+<section class="section section-alt at-videos">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="kicker">En direct de l'atelier</span><h2>Nos vidéos TikTok</h2><p>Les coulisses de l'impression, en vidéo.</p></div>
+      <% if (company.tiktok) { %><a class="link-pill" href="<%= company.tiktok %>" target="_blank" rel="noopener">@<%= company.tiktok.split('@')[1] || 'TikTok' %> <svg class="icon"><use href="#i-arrow"/></svg></a><% } %>
+    </div>
+  </div>
+  <div class="at-reel" data-reel>
+    <div class="at-reel-track">
+      <% [0, 1].forEach(function(pass){ videos.forEach(function(v, i){ %>
+      <button type="button" class="at-clip<%= v.thumb || v.video ? '' : ' at-clip-poster' %>" <% if (v.video) { %>data-video="<%= v.video %>"<% } else { %>data-tiktok="<%= v.id %>"<% } %> aria-label="Lire la vidéo TikTok<%= v.title ? ' : ' + v.title : '' %>"<% if (pass) { %> tabindex="-1" aria-hidden="true"<% } %>>
+        <% if (v.video) { %><video class="at-clip-video" src="<%= v.video %>#t=0.5"<% if (v.thumb) { %> poster="<%= v.thumb %>"<% } %> muted loop playsinline preload="<%= v.thumb ? 'none' : 'metadata' %>" aria-hidden="true"></video><% } else if (v.thumb) { %><img src="<%= v.thumb %>" alt="" loading="lazy"><% } else { %>
+        <span class="at-clip-art" aria-hidden="true"><svg class="icon"><use href="#i-tiktok"/></svg></span>
+        <% } %>
+        <span class="at-clip-play"><svg class="icon"><use href="#i-play"/></svg></span>
+        <span class="at-clip-title"><%= v.title || '@' + ((v.url.match(/@([\w.-]+)/) || [])[1] || 'bmgraphicfr') %></span>
+      </button>
+      <% }) }) %>
+    </div>
+  </div>
+  <% if (videos.some(function(v){ return !v.video; })) { %>
+  <div class="container at-reel-actions">
+    <button type="button" class="btn" data-play-all><svg class="icon"><use href="#i-play"/></svg>Lancer les vidéos ici</button>
+  </div>
+  <div class="container at-live" hidden></div>
+  <% } %>
+</section>
+<div class="at-modal" id="at-modal" hidden>
+  <div class="at-modal-box" role="dialog" aria-modal="true" aria-label="Vidéo TikTok">
+    <button type="button" class="at-modal-close" aria-label="Fermer">×</button>
+    <div class="at-modal-frame"></div>
+    <a class="at-modal-tiktok" href="<%= company.tiktok || 'https://www.tiktok.com' %>" target="_blank" rel="noopener" hidden>Voir sur TikTok →</a>
+  </div>
+</div>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head-center reveal"><div><span class="kicker">Simple et rapide</span><h2>Comment ça marche ?</h2><p>De la configuration à la livraison, en quatre étapes.</p></div></div>
+    <ol class="steps-list reveal-stagger">
+      <li><span class="step-ic"><svg class="icon"><use href="#i-layers"/></svg></span><strong>Configurez</strong><span>Format, papier, finition, quantité.</span></li>
+      <li><span class="step-ic"><svg class="icon"><use href="#i-check"/></svg></span><strong>Obtenez votre prix</strong><span>TTC, livraison incluse, avec le délai.</span></li>
+      <li><span class="step-ic"><svg class="icon"><use href="#i-upload"/></svg></span><strong>Déposez votre fichier</strong><span>PDF conseillé, avec l'aide du gabarit.</span></li>
+      <li><span class="step-ic"><svg class="icon"><use href="#i-truck"/></svg></span><strong>Payez et recevez</strong><span>Paiement sécurisé et suivi de commande.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-cta">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div><span class="kicker">Sur mesure</span><h2>Un projet hors catalogue ?</h2><p>Logo, site web, covering, enseigne, flocage ou impression spéciale : décrivez votre besoin, nous vous répondons rapidement avec un devis.</p></div>
+      <div class="cta-actions">
+        <a class="btn btn-lg" href="/devis">Demander un devis <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <% if (company.phone) { %><a class="btn btn-lg btn-glass" href="tel:<%= company.phone.replace(/\s/g,'') %>"><svg class="icon"><use href="#i-phone"/></svg><%= company.phone %></a><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

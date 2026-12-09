@@ -1,0 +1,10 @@
+# Automatic HTTPS (Let's Encrypt). SITE_DOMAIN comes from .env (e.g. bmgraphic.fr).
+{$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
+	encode gzip zstd
+	request_body {
+		max_size 250MB
+	}
+	@www host www.{$SITE_DOMAIN}
+	redir @www https://{$SITE_DOMAIN}{uri} permanent
+	reverse_proxy web:3000
+}

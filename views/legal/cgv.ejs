@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<section class="container page narrow prose">
+  <h1>Conditions générales de vente</h1>
+  <p class="muted">En vigueur au <%= updated %></p>
+
+  <h2>Article 1 – Objet et champ d'application</h2>
+  <p>Les présentes conditions générales de vente (CGV) régissent les ventes de produits imprimés personnalisés conclues sur le site <%= baseUrl %> entre <strong><%= company.name %></strong>, <%= company.legalForm %>, dont le siège est situé <%= company.address %>, SIRET <%= company.siret %> (ci-après « le Vendeur »), et toute personne physique ou morale passant commande (ci-après « le Client »). Toute commande implique l'acceptation sans réserve des présentes CGV, que le Client reconnaît avoir lues avant de valider sa commande.</p>
+
+  <h2>Article 2 – Produits</h2>
+  <p>Les produits proposés sont des impressions réalisées à partir des fichiers et des spécifications fournis par le Client (format, support, finition, quantité). Les photographies et illustrations du site sont non contractuelles. Le Vendeur peut confier la fabrication et la livraison à des imprimeurs partenaires ; il reste l'unique interlocuteur et responsable vis-à-vis du Client.</p>
+  <p>Les tolérances usuelles de l'imprimerie s'appliquent : légères variations de teinte entre l'écran et l'impression, ou entre deux tirages, variation de quantité pouvant atteindre ± 5 %, et tolérance de coupe de l'ordre de 1 à 2 mm. Ces variations ne constituent pas un défaut de conformité.</p>
+
+  <h2>Article 3 – Prix</h2>
+  <p>Les prix sont indiqués en euros, hors taxes (HT) et toutes taxes comprises (TTC)<% if (vatExempt) { %> (TVA non applicable, art. 293 B du CGI)<% } %>. Ils incluent la livraison en France métropolitaine, sauf mention contraire. Le prix applicable est celui affiché au moment de la validation de la commande. Les prix calculés sont garantis 24 heures.</p>
+
+  <h2>Article 4 – Commande</h2>
+  <p>Le Client configure son produit, obtient son prix, dépose ses fichiers, renseigne ses coordonnées, accepte les présentes CGV et valide sa commande avec obligation de paiement. La vente est définitive après confirmation du paiement. Un e-mail de confirmation récapitulant la commande est alors adressé au Client. Le Vendeur se réserve le droit de refuser ou d'annuler toute commande pour motif légitime (contenu illicite, litige antérieur, suspicion de fraude…), avec remboursement intégral.</p>
+
+  <h2>Article 5 – Paiement</h2>
+  <p>Le paiement s'effectue en ligne, au comptant, lors de la commande, par carte bancaire ou tout autre moyen proposé sur la page de paiement, via notre prestataire de paiement sécurisé Mollie B.V. (établissement de paiement agréé). Les données bancaires sont saisies sur les serveurs sécurisés du prestataire et ne sont jamais transmises au Vendeur. Une facture est mise à disposition du Client dès confirmation du paiement.</p>
+
+  <h2>Article 6 – Fichiers et responsabilité du Client</h2>
+  <p>Le Client est seul responsable du contenu, de la qualité et de la conformité technique des fichiers transmis (format, fond perdu, résolution, couleurs CMJN, orthographe). Le Vendeur met à sa disposition des gabarits et un <a href="/preparer-vos-fichiers">guide de préparation</a>. Un contrôle technique est effectué ; il ne porte pas sur l'orthographe ni sur le contenu. Les fichiers non conformes peuvent être adaptés techniquement (mise au format…) ou entraîner une demande de nouveau fichier, ce qui peut décaler le délai.</p>
+  <p>Le Client garantit détenir l'ensemble des droits (droits d'auteur, droits des marques, droit à l'image) sur les éléments qu'il fait imprimer, et garantit le Vendeur contre toute réclamation de tiers à ce titre. Le Vendeur refusera tout contenu illicite, diffamatoire, haineux ou contraire aux bonnes mœurs.</p>
+
+  <h2>Article 7 – Délais et livraison</h2>
+  <p>Les délais de fabrication et de livraison sont indiqués en jours ouvrés lors de la configuration et courent à compter de la validation du paiement et de la réception de fichiers conformes. Ils sont donnés à titre indicatif ; en cas de retard important, le Client consommateur dispose des droits prévus aux articles L216-1 et suivants du Code de la consommation. La livraison est effectuée à l'adresse indiquée par le Client, qui s'assure de son exactitude. Le Client doit vérifier l'état du colis à réception et émettre auprès du transporteur des réserves précises en cas de dommage, et en informer le Vendeur sous 48 heures.</p>
+
+  <h2>Article 8 – Absence de droit de rétractation</h2>
+  <p>Conformément à l'article L221-28 3° du Code de la consommation, le droit de rétractation ne peut être exercé pour la fourniture de biens confectionnés selon les spécifications du consommateur ou nettement personnalisés. Les produits vendus sur ce site étant imprimés à partir des fichiers et des choix du Client, <strong>aucun droit de rétractation ne s'applique</strong>, ce que le Client reconnaît expressément lors de sa commande.</p>
+  <p>Toute demande d'annulation peut néanmoins être adressée au Vendeur avant le lancement de la production ; elle sera acceptée si la fabrication n'a pas commencé.</p>
+
+  <h2>Article 9 – Garanties légales et réclamations</h2>
+  <p>Le Client consommateur bénéficie de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation) et de la garantie des vices cachés (articles 1641 et suivants du Code civil). En cas de défaut d'impression imputable au Vendeur ou à son partenaire, le Client adresse sa réclamation avec photos à <a href="mailto:<%= company.email %>"><%= company.email %></a> dans les meilleurs délais. Après constat, le Vendeur procède à la réimpression ou au remboursement, total ou partiel. Les défauts provenant des fichiers fournis par le Client ne sont pas couverts.</p>
+  <div class="legal-box small">
+    <p><strong>Garantie légale de conformité (reproduction obligatoire)</strong> – Le consommateur dispose d'un délai de deux ans à compter de la délivrance du bien pour obtenir la mise en œuvre de la garantie légale de conformité en cas d'apparition d'un défaut de conformité. Durant ce délai, le consommateur n'est tenu d'établir que l'existence du défaut de conformité et non la date d'apparition de celui-ci. La garantie légale de conformité emporte obligation pour le professionnel, le cas échéant, de fournir toutes les mises à jour nécessaires au maintien de la conformité du bien. La garantie légale de conformité donne au consommateur droit à la réparation ou au remplacement du bien dans un délai de trente jours suivant sa demande, sans frais et sans inconvénient majeur pour lui. Le consommateur peut obtenir une réduction du prix d'achat en conservant le bien ou mettre fin au contrat en se faisant rembourser intégralement contre restitution du bien, si : 1° Le professionnel refuse de réparer ou de remplacer le bien ; 2° La réparation ou le remplacement du bien intervient après un délai de trente jours ; 3° La réparation ou le remplacement du bien occasionne un inconvénient majeur pour le consommateur ; 4° La non-conformité du bien persiste en dépit de la tentative de mise en conformité du vendeur restée infructueuse. Le consommateur a également droit à une réduction du prix du bien ou à la résolution du contrat lorsque le défaut de conformité est si grave qu'il justifie que la réduction du prix ou la résolution du contrat soit immédiate. Le consommateur n'est alors pas tenu de demander la réparation ou le remplacement du bien au préalable. Le consommateur n'a pas droit à la résolution de la vente si le défaut de conformité est mineur. Toute période d'immobilisation du bien en vue de sa réparation ou de son remplacement suspend la garantie qui restait à courir jusqu'à la délivrance du bien remis en état. Les droits mentionnés ci-dessus résultent de l'application des articles L. 217-1 à L. 217-32 du code de la consommation. Le vendeur qui fait obstacle de mauvaise foi à la mise en œuvre de la garantie légale de conformité encourt une amende civile d'un montant maximal de 300 000 euros, qui peut être porté jusqu'à 10 % du chiffre d'affaires moyen annuel (article L. 242-18-1 du code de la consommation). Le consommateur bénéficie également de la garantie légale des vices cachés en application des articles 1641 à 1649 du code civil, pendant une durée de deux ans à compter de la découverte du défaut. Cette garantie donne droit à une réduction de prix si le bien est conservé ou à un remboursement intégral contre restitution du bien.</p>
+  </div>
+
+  <h2>Article 10 – Clients professionnels</h2>
+  <p>Pour les Clients professionnels, la responsabilité du Vendeur est limitée au montant de la commande concernée ; les garanties légales du Code de la consommation ne s'appliquent pas, la garantie des vices cachés restant applicable. Toute réclamation doit être formulée dans un délai de 8 jours suivant la livraison.</p>
+
+  <h2>Article 11 – Force majeure</h2>
+  <p>Le Vendeur ne pourra être tenu responsable de l'inexécution de ses obligations en cas de force majeure au sens de l'article 1218 du Code civil.</p>
+
+  <h2>Article 12 – Données personnelles</h2>
+  <p>Les données collectées sont traitées conformément à notre <a href="/confidentialite">politique de confidentialité</a>.</p>
+
+  <h2>Article 13 – Médiation et litiges</h2>
+  <p>En cas de litige, le Client est invité à contacter d'abord le Vendeur afin de trouver une solution amiable. </p>
+  <p><%- include('../partials/mediation') %></p>
+  <p>Les présentes CGV sont soumises au droit français. À défaut d'accord amiable, les tribunaux français sont compétents ; pour les Clients professionnels, compétence exclusive est attribuée au tribunal de commerce du ressort du siège du Vendeur.</p>
+</section>
+<%- include('../partials/footer') %>

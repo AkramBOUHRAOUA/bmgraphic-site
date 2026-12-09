@@ -1,0 +1,7 @@
+<dl class="totals">
+  <div><dt>Total HT</dt><dd><%= euro(totals.ht) %></dd></div>
+  <% if (!vatExempt) { %><div><dt>TVA 20 %</dt><dd><%= euro(totals.vat) %></dd></div><% } %>
+  <div class="grand"><dt>Total <%= vatExempt ? '' : 'TTC' %></dt><dd><%= euro(totals.ttc) %></dd></div>
+</dl>
+<% if (vatExempt) { %><p class="muted small">TVA non applicable, art. 293 B du CGI.</p><% } %>
+<p class="muted small">Livraison incluse en France métropolitaine.</p>

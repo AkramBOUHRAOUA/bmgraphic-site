@@ -1,0 +1,13 @@
+<%- include('../partials/admin-header') %>
+<h1>Messages et demandes de devis</h1>
+<% messages.forEach(function(m){ %>
+<div class="card">
+  <p><span class="status <%= m.kind === 'devis' ? 'status-paid' : '' %>"><%= m.kind === 'devis' ? 'Devis' : 'Contact' %></span>
+  <strong><%= m.name %></strong> &lt;<a href="mailto:<%= m.email %>"><%= m.email %></a>&gt; <%= m.phone %> – <%= new Date(m.created_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) %></p>
+  <p><em><%= m.subject %></em></p>
+  <p class="pre"><%= m.body %></p>
+  <% if (m.attachment) { const a = JSON.parse(m.attachment); %><p><a class="btn btn-small btn-ghost" href="/admin/messages/<%= m.id %>/piece-jointe">Pièce jointe : <%= a.name %></a></p><% } %>
+</div>
+<% }) %>
+<% if (!messages.length) { %><p>Aucun message.</p><% } %>
+<%- include('../partials/admin-footer') %>

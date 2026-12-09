@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+<section class="hero hero-small">
+  <div class="container hero-inner">
+    <div class="reveal">
+      <h1>Des artisans créatifs et stratégiques <span class="script">your vision, perfected</span></h1>
+      <p class="lead">Notre équipe est un collectif d'experts qui fusionne toutes les disciplines créatives : solutions numériques, design, branding, relations publiques, création de contenu, marketing, création de sites web et production.</p>
+    </div>
+    <div class="hero-visual" aria-hidden="true"><span class="spin-ring"></span><img class="img-theme-light" src="<%= logo %>" alt="" width="360" height="360"><img class="img-theme-dark" src="<%= logoLight %>" alt="" width="360" height="360"></div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container split">
+    <div class="reveal">
+      <span class="kicker">Notre différence</span>
+      <h2>Un accompagnement personnalisé, à 100 %</h2>
+      <p class="lead">Ce qui nous distingue, c'est notre accompagnement et notre approche stratégique personnalisée.</p>
+      <p>Choisir BMGRAPHIC, c'est s'offrir une équipe de partenaires. Nous pourrions vous donner une centaine de raisons de nous choisir, mais une seule suffit : nous sommes des artisans dont l'ADN est aussi créatif que stratégique. Et nous n'avons qu'une obsession : les résultats.</p>
+    </div>
+    <div class="features reveal-stagger about-points">
+      <div class="feature"><span class="ic"><svg class="icon"><use href="#i-palette"/></svg></span><h3>Créatifs</h3><p>Design, illustration, branding.</p></div>
+      <div class="feature"><span class="ic"><svg class="icon"><use href="#i-megaphone"/></svg></span><h3>Stratégiques</h3><p>Chaque création sert vos objectifs.</p></div>
+      <div class="feature"><span class="ic"><svg class="icon"><use href="#i-printer"/></svg></span><h3>Production</h3><p>De l'écran au papier, sans intermédiaire.</p></div>
+      <div class="feature"><span class="ic"><svg class="icon"><use href="#i-pin"/></svg></span><h3>Marseille</h3><p>Une agence proche de vous.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="kicker">L'entreprise</span><h2>BMGRAPHIC en bref</h2></div></div>
+    <div class="grid-2 reveal-stagger">
+      <div class="card">
+        <ul class="contact-list">
+          <li><svg class="icon"><use href="#i-pin"/></svg><span><%= company.address %></span></li>
+          <li><svg class="icon"><use href="#i-mail"/></svg><a href="mailto:<%= company.email %>"><%= company.email %></a></li>
+          <% if (company.phone) { %><li><svg class="icon"><use href="#i-phone"/></svg><a href="tel:<%= company.phone.replace(/\s/g,'') %>"><%= company.phone %></a></li><% } %>
+          <% if (company.hours) { %><li><svg class="icon"><use href="#i-clock"/></svg><span><%= company.hours %></span></li><% } %>
+        </ul>
+      </div>
+      <div class="card">
+        <p><strong><%= company.name %></strong>, <%= company.legalForm %><br>SIRET <%= company.siret %><br><%= company.rcs %><br>TVA <%= company.vatNumber %></p>
+        <p class="socials-inline"><% if (company.facebook) { %><a class="btn btn-small btn-ghost" href="<%= company.facebook %>" target="_blank" rel="noopener">Facebook</a><% } %> <% if (company.instagram) { %><a class="btn btn-small btn-ghost" href="<%= company.instagram %>" target="_blank" rel="noopener">Instagram</a><% } %></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div><h2>Travaillons ensemble</h2><p>Une impression à commander ou un projet sur mesure : nous sommes là.</p></div>
+      <a class="btn btn-lg" href="/devis">Demander un devis</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

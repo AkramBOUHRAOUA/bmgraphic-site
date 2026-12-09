@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title-bmgraphic desc-bmgraphic">
+  <title id="title-bmgraphic">Personnalisation de textiles et objets publicitaires - bmgraphic</title>
+  <desc id="desc-bmgraphic">Illustration vectorielle représentant un t-shirt, un tote bag, un mug, une casquette et un carnet personnalisés avec un logo par flocage et sérigraphie.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EFF6FF"/></linearGradient>
+    <linearGradient id="accentOrange" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.08"/></filter>
+  </defs>
+  <rect width="640" height="480" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="520" cy="110" r="130" fill="#DBEAFE" opacity="0.55"/>
+  <circle cx="130" cy="370" r="110" fill="#FFEDD5" opacity="0.65"/>
+  <g stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4 6" opacity="0.6">
+    <line x1="60" y1="60" x2="580" y2="60"/><line x1="60" y1="420" x2="580" y2="420"/>
+    <line x1="60" y1="60" x2="60" y2="420"/><line x1="580" y1="60" x2="580" y2="420"/>
+  </g>
+  <g stroke="#94A3B8" stroke-width="2" fill="none">
+    <path d="M48 75 V48 H75"/><path d="M565 48 H592 V75"/><path d="M48 405 V432 H75"/><path d="M565 432 H592 V405"/>
+  </g>
+  <g transform="translate(85, 135)" filter="url(#softShadow)">
+    <path d="M42 45 C42 -5, 108 -5, 108 45" fill="none" stroke="#D97706" stroke-width="8" stroke-linecap="round"/>
+    <rect x="15" y="42" width="120" height="145" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+    <circle cx="75" cy="112" r="28" fill="url(#accentOrange)"/>
+    <path d="M63 112 L72 121 L89 103" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="48" y="150" width="54" height="7" rx="3.5" fill="#D97706" opacity="0.6"/>
+  </g>
+  <g transform="translate(195, 78)" filter="url(#softShadow)">
+    <path d="M78 22 L115 10 Q145 26 175 10 L212 22 L256 72 L226 104 L198 80 L198 258 Q198 268 188 268 L102 268 Q92 268 92 258 L92 80 L64 104 L34 72 Z" fill="url(#navyGrad)"/>
+    <path d="M115 10 Q145 34 175 10" fill="none" stroke="#334155" stroke-width="4"/>
+    <rect x="152" y="68" width="32" height="32" rx="8" fill="url(#accentOrange)"/>
+    <circle cx="168" cy="84" r="7" fill="#FFFFFF"/>
+    <g transform="translate(112, 122)">
+      <rect x="0" y="0" width="66" height="66" rx="14" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <polygon points="33,14 50,48 16,48" fill="url(#cyanGrad)"/>
+      <circle cx="44" cy="24" r="7" fill="url(#accentOrange)"/>
+    </g>
+    <rect x="122" y="205" width="46" height="8" rx="4" fill="#475569"/>
+  </g>
+  <g transform="translate(415, 72)" filter="url(#softShadow)">
+    <path d="M25 65 C25 22, 115 22, 115 65 Z" fill="url(#cyanGrad)"/>
+    <path d="M70 28 V65" stroke="#0369A1" stroke-width="2"/>
+    <circle cx="70" cy="27" r="4" fill="#0F172A"/>
+    <path d="M20 65 Q70 55 135 72 Q122 86 65 80 Q25 76 20 65 Z" fill="#0F172A"/>
+    <rect x="54" y="38" width="32" height="18" rx="4" fill="#FFFFFF"/>
+    <circle cx="64" cy="47" r="4" fill="#F97316"/>
+    <rect x="71" y="45" width="10" height="4" rx="2" fill="#0F172A"/>
+  </g>
+  <g transform="translate(75, 295)" filter="url(#softShadow)">
+    <rect x="10" y="10" width="96" height="122" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="86" y="10" width="8" height="122" fill="url(#accentOrange)"/>
+    <rect x="28" y="42" width="40" height="40" rx="8" fill="#F1F5F9"/>
+    <polygon points="48,50 60,72 36,72" fill="#0F172A"/>
+    <rect x="28" y="92" width="40" height="6" rx="3" fill="#94A3B8"/>
+    <g transform="translate(122, 22) rotate(12)">
+      <rect x="0" y="0" width="12" height="92" rx="6" fill="url(#navyGrad)"/>
+      <rect x="0" y="18" width="12" height="14" fill="url(#accentOrange)"/>
+      <polygon points="0,92 12,92 6,108" fill="#94A3B8"/>
+      <rect x="12" y="14" width="3" height="28" rx="1.5" fill="#CBD5E1"/>
+    </g>
+  </g>
+  <g transform="translate(425, 245)" filter="url(#softShadow)">
+    <path d="M105 42 H125 C142 42, 142 98, 125 98 H105" fill="none" stroke="#CBD5E1" stroke-width="11" stroke-linecap="round"/>
+    <rect x="15" y="22" width="95" height="105" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="15" y="22" width="95" height="12" rx="6" fill="url(#accentOrange)"/>
+    <circle cx="62" cy="76" r="24" fill="#EFF6FF"/>
+    <polygon points="62,60 76,86 48,86" fill="url(#cyanGrad)"/>
+    <circle cx="71" cy="67" r="5" fill="url(#accentOrange)"/>
+  </g>
+  <g transform="translate(325, 365) rotate(-8)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="110" height="24" rx="6" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.5"/>
+    <path d="M6 24 H104 L98 42 H12 Z" fill="url(#accentOrange)"/>
+    <rect x="14" y="45" width="82" height="5" rx="2.5" fill="#0EA5E9" opacity="0.85"/>
+  </g>
+</svg>

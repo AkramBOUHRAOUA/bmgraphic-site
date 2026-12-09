@@ -1,0 +1,19 @@
+<%- include('../partials/admin-header') %>
+<p><a href="/admin/catalogue">← Catalogue</a></p>
+<h1>Produits disponibles chez Realisaprint</h1>
+<p>Choisissez un produit et un stock (variante) à ajouter à votre catalogue. Vous pourrez ensuite modifier le titre, la description et la photo.</p>
+<% if (error) { %><div class="alert alert-error">Impossible de charger la liste : <%= error %></div><% } %>
+<% if (products) { %>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>ID</th><th>Produit</th><th>Stocks (variantes)</th></tr></thead>
+  <tbody>
+  <% Object.entries(products).forEach(function([id, p]){ %>
+    <tr><td><%= id %></td><td><%= p.name %></td><td>
+      <% const stocks = Object.entries(p.stocks || {}); if (!stocks.length) { %><a href="/admin/catalogue/nouveau?product=<%= id %>&name=<%= encodeURIComponent(p.name) %>">Ajouter (stock à renseigner)</a><% } %>
+      <% stocks.forEach(function([sid, sname]){ %><a class="chip" href="/admin/catalogue/nouveau?product=<%= id %>&stock=<%= sid %>&name=<%= encodeURIComponent(sname) %>">+ <%= sname %> (<%= sid %>)</a> <% }) %>
+    </td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+<%- include('../partials/admin-footer') %>

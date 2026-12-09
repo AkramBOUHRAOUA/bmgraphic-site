@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<section class="container page narrow prose">
+  <h1>Mentions légales</h1>
+  <p class="muted">Dernière mise à jour : <%= updated %></p>
+  <h2>Éditeur du site</h2>
+  <p>Le présent site est édité par <strong><%= company.name %></strong>, <%= company.legalForm %><% if (company.capital) { %> au capital de <%= company.capital %><% } %>.<br>
+  Siège social : <%= company.address %><br>
+  SIRET : <%= company.siret %><% if (company.rcs) { %> – <%= company.rcs %><% } %><br>
+  <% if (company.vatNumber) { %>N° de TVA intracommunautaire : <%= company.vatNumber %><br><% } %>
+  E-mail : <a href="mailto:<%= company.email %>"><%= company.email %></a><% if (company.phone) { %> – Téléphone : <%= company.phone %><% } %></p>
+  <h2>Directeur de la publication</h2>
+  <p><%= company.director %></p>
+  <h2>Hébergement</h2>
+  <p><%= company.host %></p>
+  <h2>Propriété intellectuelle</h2>
+  <p>La marque <%= company.name %>, son logo, ainsi que l'ensemble des contenus de ce site (textes, visuels, mise en page) sont la propriété exclusive de <%= company.name %>, sauf mention contraire. Toute reproduction, représentation ou utilisation, totale ou partielle, sans autorisation écrite préalable est interdite et constitue une contrefaçon (articles L335-2 et suivants du Code de la propriété intellectuelle).</p>
+  <p>Les fichiers transmis par les clients restent leur propriété. Ils ne sont utilisés que pour la réalisation de leurs commandes.</p>
+  <h2>Données personnelles et cookies</h2>
+  <p>Voir notre <a href="/confidentialite">politique de confidentialité</a> et notre <a href="/cookies">politique de cookies</a>.</p>
+  <h2>Médiation de la consommation</h2>
+  <p><%- include('../partials/mediation') %></p>
+</section>
+<%- include('../partials/footer') %>
