@@ -1,195 +1,87 @@
-# BMGRAPHIC – online print shop
+# BMGRAPHIC online print shop
 
-> **Project structure: see [PROJECT-OVERVIEW.md](PROJECT-OVERVIEW.md).**
+The online shop of BMGRAPHIC, a print and communication agency. Customers pick a product, configure it, get a price, download the template, upload their print files and pay. The order is then sent to Realisaprint, a print-on-demand supplier, which prints it and ships it under BMGRAPHIC's name. Nobody has to copy anything from one system to another.
 
-A complete web-to-print shop for BMGRAPHIC, built on the Realisaprint API (v2.24), packaged with Docker.
-
-Customers pick a product, configure it, get a price, download the template (gabarit), upload their print files and pay online. BMGRAPHIC then sends the order to Realisaprint, which prints and ships it. Realisaprint bills BMGRAPHIC by monthly direct debit.
-
----
-
-## 1. How it works
+I built it from the first sketch to the server: the storefront, the admin area, the integrations and the deployment. It's Node.js 22 and Express 5 with EJS templates and SQLite (`better-sqlite3`), packaged with Docker. [PROJECT-OVERVIEW.md](PROJECT-OVERVIEW.md) explains what each folder and file is for.
 
 ```
-Customer ──► bmgraphic.fr (this app, Docker) ──► Realisaprint API (prices, orders)
-                 │                          └──► Realisaprint FTP (print files)
-                 └──► Mollie (secure card payment) ──► BMGRAPHIC bank account
+customer ──► bmgraphic.fr (this app) ──► Realisaprint API (prices, orders) and FTP (print files)
+                    └──► Mollie (payment) ──► webhook back to the site
 ```
 
-1. **Catalogue**: you choose which Realisaprint products to sell (Admin > Catalogue) and give each one your own title, text and photo.
-2. **Price**: the site asks Realisaprint for its price (HT, before tax), multiplies it by `PRICE_MULTIPLIER` (your margin), then adds 20 % VAT. The customer never sees the Realisaprint price, name or links.
-3. **Files**: after the price is calculated, the customer downloads the template and uploads one file per side (front, back, cut line…). Sizes and accepted formats come from Realisaprint. Files are checked (extension and real content) and renamed to the format Realisaprint requires.
-4. **Payment**: Mollie's hosted page (card, Apple Pay, etc.). Card data never touches your server. The order counts as paid only after the site checks it with Mollie itself, so a fake notification can't mark an order as paid.
-5. **Sending to Realisaprint**: once the order is paid, the site creates the Realisaprint order (`create_order`) and uploads the files by FTP into a folder named after the order reference. This happens automatically if `REALISAPRINT_AUTO_ORDER=1`, or when you click a button in the admin. Until Realisaprint gives you API order access and FTP credentials, you can download the files in the admin and pass the order on by hand.
-6. **Tracking**: every 5 minutes the site reads the XML files Realisaprint drops on the XML FTP account (files checked, printing, shipped), and every 30 minutes it also asks `get_order` as a fallback. It updates the customer's order page, e-mails them when the parcel ships and alerts the admin when Realisaprint reports a problem.
+## How an order goes through
 
-### Call limit
+1. **Catalogue.** In the admin you choose which Realisaprint products to sell and give each one your own title, text and photo.
+2. **Price.** The site asks Realisaprint for its price before tax, multiplies it by `PRICE_MULTIPLIER` (the margin) and adds 20% VAT. The customer never sees Realisaprint's price, name or links.
+3. **Files.** The customer downloads the template and uploads one file per side (front, back, cut line...). Sizes and formats come from Realisaprint. Each file is checked by its extension and its real content, then renamed the way Realisaprint expects.
+4. **Payment.** Mollie's hosted page handles the card, so card details never reach this server. The webhook only tells the site to go and check: an order counts as paid once the site has asked Mollie itself, so a fake notification can't mark it paid.
+5. **Sending it to the printer.** Once paid, the site creates the Realisaprint order (`create_order`) and uploads the files by FTP into a folder named after the order. That happens on its own with `REALISAPRINT_AUTO_ORDER=1`, or from a button in the admin. Without API order access, the admin can download the files and pass the order on by hand.
+6. **Tracking.** Every 5 minutes the site reads the XML status files Realisaprint drops on FTP (files checked, printing, shipped), and every 30 minutes it also asks `get_order` in case a file was missed. The customer's order page updates, they get an email when the parcel ships, and the admin is warned if Realisaprint reports a problem.
 
-In **test mode** Realisaprint accepts one call every 15 seconds per function (`REALISAPRINT_MIN_INTERVAL_MS=16500`). In **production** there is no limit any more (`REALISAPRINT_MIN_INTERVAL_MS=500`). The site handles both:
-- every call goes through a queue that waits the required time;
-- product options and prices are cached for 12 to 24 hours, so the same configuration is never asked twice;
-- options for active products are pre-loaded in the background;
-- the customer sees a "calculating your price, about N seconds" message while the queue runs.
+### The 15-second limit
 
-A new configuration costs 2 calls (save + price): in production a price takes a few seconds, in test mode up to about 30 seconds.
+In test mode Realisaprint accepts one call every 15 seconds per function, and a new configuration needs two calls (save, then price). In production there's no limit. The site handles both: every call goes through a queue that waits as long as needed (`REALISAPRINT_MIN_INTERVAL_MS`), options and prices are cached for 12 to 24 hours so the same configuration is never asked twice, options for active products are loaded in the background, and while the queue runs the customer sees roughly how many seconds the price will take.
 
 ### Test mode
 
-In Realisaprint test mode, **every price is 100 € HT** and orders are never printed. To open the shop you must ask Realisaprint to:
-1. switch the shop to **production** after their validation,
-2. enable **real prices** ("récupération des prix réels"),
-3. enable **order creation by API** ("création de commande par API"),
-4. send the **FTP credentials** for files (they are blank in your welcome e-mail).
+In Realisaprint's test mode every price is 100 € before tax and nothing is printed. Opening the shop for real means asking Realisaprint to switch the account to production, turn on real prices and order creation by API, and send the FTP credentials.
 
-`REALISAPRINT_MOCK=1` runs the site with built-in demo data and no API calls, so you can try everything offline.
+`REALISAPRINT_MOCK=1` runs everything on built-in demo data with no API calls, which is handy for working offline.
 
----
+## Payments and legal pages
 
-## 2. Online payment: recommendation
+I chose Mollie because it had the lowest fees with no subscription when I compared providers in November 2026 (1.20% + 0.25 € per European card, against 1.5% + 0.25 € at Stripe), it supports Cartes Bancaires, Apple Pay, PayPal and SEPA, and 3-D Secure is built in.
 
-| Provider | EU consumer card | Monthly fee | On a 100 € order |
-|---|---|---|---|
-| **Mollie** (recommended) | **1.20 % + 0.25 €** | none | **1.45 €** |
-| Stripe | 1.5 % + 0.25 € | none | 1.75 € |
-| PayPlug Starter | 1.5 % + 0.25 € | 10 €/month | 1.75 € + subscription |
-| SumUp (online links) | 2.5 % | none | 2.50 € |
-| PayPal | about 2.9 % + fixed fee | none | about 3.20 € |
-| Bank solution (Up2pay, Monetico, Systempay, Sogenactif) | negotiated with your bank | usually a monthly subscription + setup fee | only worth it at high volume |
+The site has the pages a French online shop needs: legal notice, terms of sale for custom print (including the fact that personalised goods can't be returned, which the customer also ticks at checkout), a privacy policy, and a cookie notice. It only sets one strictly necessary session cookie, so it doesn't need a consent banner. Invoices are numbered in sequence, and accepting the terms is recorded with the date and IP for each order. Company details go in `.env` (`COMPANY_*`).
 
-Prices are from the providers' public pages in November 2026 (Mollie's card-payments page, stripe.com/fr/pricing). Business and premium cards cost more everywhere (Mollie 2.90 % + 0.25 €). Check the rate in your contract when you sign up.
+## Running it locally
 
-**Why Mollie**: it has the lowest fee with no subscription, it's an EU payment institution (Netherlands) used by many French shops, it supports Cartes Bancaires, Apple Pay, PayPal and SEPA, and 3-D Secure (the strong authentication banks require) is built in. You open a free account at mollie.com with your SIRET and IBAN; money is paid out to your business account.
-
----
-
-## 3. Legal checklist (France)
-
-Already on the site:
-- **Mentions légales** (LCEN): publisher, director of publication, host.
-- **CGV** for custom print: prices, ordering, payment, customer's responsibility for files and image rights, delivery, **no right of withdrawal for personalised goods** (art. L221-28 3° Code de la consommation, which the customer also ticks at checkout), the mandatory legal-guarantee text, and B2B clauses.
-- **Privacy policy (RGPD)**: purposes, legal bases, retention periods, processors (printer, Mollie, host), rights, CNIL.
-- **Cookies**: only a session cookie that's strictly necessary, so no consent banner is legally required (an information notice is shown). If you add Google Analytics or a Facebook pixel later, you'll need a real consent banner.
-- **Invoices** with the mandatory details, numbered in sequence (F2026-00001…).
-- CGV acceptance is recorded with date and IP for each order.
-
-**You still need to:**
-1. Check your company details in `.env` (`COMPANY_*`). Legal form, capital, RCS, SIRET, VAT number, address and president are already filled in from the company register. Add the contact email and phone.
-2. **Sign up with a consumer mediator** (médiateur de la consommation). It's required for any site that sells to individuals, and costs roughly 50 to 150 € per year (for example CM2C, Medicys or AME Conso). Put its name and website in `COMPANY_MEDIATOR`.
-3. From **1 September 2026**, every French company must be able to **receive** electronic invoices, and SMEs must **send** them from September 2027. Your Invoice Ninja, or an approved platform (PA), can handle this. Ask your accountant.
-4. Keep invoices for 10 years (the backup script below helps).
-5. Only use photos you own or have a licence for. The product images included are neutral placeholders: replace them with your own photos in Admin > Catalogue.
-
----
-
-## 4. Install on the server (VOTRE_IP_SERVEUR)
-
-The app container only listens on `127.0.0.1:3100`, so it won't clash with your other containers.
-
-### 4.1 Point the domain
-At your registrar, create **A** records for `bmgraphic.fr` and `www.bmgraphic.fr` pointing to `VOTRE_IP_SERVEUR`.
-
-### 4.2 Check the server
-```bash
-ssh utilisateur@VOTRE_IP_SERVEUR
-docker compose version   # needs v2 (or docker-compose >= 1.28)
-```
-Your server already runs **nginx on port 80**, so the site goes through that nginx (step 4.6). The app itself only listens on `127.0.0.1:3100`.
-
-### 4.3 Copy the code
-From your computer (in the folder where you downloaded `bmgraphic-site.tar.gz`):
-```bash
-scp bmgraphic-site.tar.gz utilisateur@VOTRE_IP_SERVEUR:~
-ssh utilisateur@VOTRE_IP_SERVEUR
-mkdir -p ~/bmgraphic-site && tar -xzf bmgraphic-site.tar.gz -C ~/bmgraphic-site && cd ~/bmgraphic-site
-```
-
-### 4.4 Configure
-Run this **in the terminal**, inside the `bmgraphic-site` folder:
-```bash
-bash deploy/setup-env.sh
-```
-It creates the `.env` file, generates the secret keys and the admin password (shown once, so write it down), and asks for your domain, Realisaprint API key, Mollie key and contact details. You can press Enter to skip anything you don't have yet.
-
-To change a setting later, open the file with `nano .env`. Each line is just `NAME=value` (for example `COMPANY_PHONE=04 91 00 00 00`). Never paste commands into this file. Save with Ctrl+O, Enter, then quit with Ctrl+X, and restart the site (step 4.5).
-
-### 4.5 Start the site
-```bash
-docker compose up -d --build
-curl -s http://127.0.0.1:3100/healthz      # should print {"ok":true,...}
-```
-
-### 4.6 Publish it on your domain with HTTPS (needs sudo, and the domain pointing to the server)
-```bash
-bash deploy/install-nginx.sh bmgraphic.fr commande@bmgraphic.fr
-```
-Replace `bmgraphic.fr` with your domain and use your own email. The script:
-1. creates the nginx site `/etc/nginx/sites-available/bmgraphic` (from `deploy/nginx-bmgraphic.conf`), which forwards `bmgraphic.fr` and `www.bmgraphic.fr` to `127.0.0.1:3100` and allows uploads up to 250 MB,
-2. checks the nginx configuration and reloads it (your other sites are not touched),
-3. installs certbot if needed,
-4. gets a free Let's Encrypt certificate, turns on the HTTP-to-HTTPS redirect and sets up automatic renewal.
-
-If ports 80 and 443 are not open yet in the firewall:
-```bash
-sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable && sudo ufw status
-```
-
-### 4.7 Check
-```bash
-docker compose ps
-docker compose logs -f web
-curl -s http://127.0.0.1:3100/healthz
-```
-Open `https://bmgraphic.fr` and `https://bmgraphic.fr/admin`.
-
-Before the domain is ready, you can preview the site from your computer through an SSH tunnel:
-```bash
-ssh -L 8081:127.0.0.1:3100 utilisateur@VOTRE_IP_SERVEUR
-```
-Then open http://localhost:8081 in your browser. Some features need HTTPS and the real domain (payment return, secure cookies), so use this only to look around.
-
-### 4.8 Backups (every night at 3:15)
-```bash
-crontab -e
-15 3 * * * /home/utilisateur/bmgraphic-site/deploy/backup.sh >> /home/utilisateur/bmgraphic-backup.log 2>&1
-```
-Also copy `~/bmgraphic-backups` off the server from time to time (or turn on DigitalOcean backups).
-
-### 4.9 Update the site later
-```bash
-cd ~/bmgraphic-site && tar -xzf ~/bmgraphic-site.tar.gz && docker compose up -d --build   # .env and data/ are kept
-```
-
----
-
-## 5. Going live, step by step
-1. Deploy with `REALISAPRINT_MOCK=0`, the Realisaprint test key and a Mollie **test_** key. Place a test order end-to-end (prices will show 100 € HT × `PRICE_MULTIPLIER`).
-2. Send Realisaprint the test order references so they can validate, and ask for the 4 items in section 1.
-3. Add the new API key, the FTP credentials and `REALISAPRINT_AUTO_ORDER=1`, then restart with `docker compose up -d`.
-4. Swap in the Mollie **live_** key, and go.
-
-## 6. Admin area (`/admin`)
-- **Commandes**: paid orders, margin, customer details, files to download, a "send to Realisaprint" button, a manual "transmitted" status, internal notes and history.
-- **Catalogue**: add products from the Realisaprint list, edit the title, text, photo, category and order, show or hide products, and clear the price cache.
-- **Messages**: messages sent through the contact form.
-- **Logo** (at the bottom of the Catalogue page): upload the main logo (header, invoices) and a light version for the dark footer. SVG or transparent PNG.
-- **Colours**: set `BRAND_PRIMARY` (dark main colour) and `BRAND_ACCENT` (buttons) in `.env` as hex codes, then run `docker compose up -d`.
-
-## 7. Local development
 ```bash
 npm install
 npm run dev        # http://localhost:3000, demo data, demo payment, admin password "admin"
 ```
 
-## 8. Security
-- Secrets only live in `.env` (never committed). The API key is used only on the server.
-- HTTPS, HSTS, a strict Content Security Policy, CSRF tokens on every form, secure session cookies, and rate limits on price requests, forms and admin login.
-- Uploads are checked by extension and content, renamed, and stored outside the web root.
-- The container runs as a non-root user. The app is only reachable through the reverse proxy.
-- Print files are deleted 6 months after the order; abandoned carts after 7 days.
+## Deploying it
 
-## 9. License and brand
+The app container only listens on `127.0.0.1:3100`, so it sits behind a reverse proxy and doesn't clash with other containers. The repo has a script for an existing nginx and a Caddyfile for running Caddy in Docker instead.
 
-The source code is published for transparency and reference. **All rights reserved**: no license is granted to reuse, copy or redistribute it (see `"license": "UNLICENSED"` in `package.json`).
-The BMGRAPHIC name, logo and illustrations are the exclusive property of BMGRAPHIC SAS and may not be reused.
+1. Point `bmgraphic.fr` and `www.bmgraphic.fr` at the server with A records.
+2. Copy the code to the server, then run `bash deploy/setup-env.sh` in the project folder. It creates `.env`, generates the secrets and the admin password (shown once), and asks for the domain, the Realisaprint and Mollie keys and the contact details. Anything you don't have yet can be skipped and added later in `.env`.
+3. Start it:
+   ```bash
+   docker compose up -d --build
+   curl -s http://127.0.0.1:3100/healthz      # should print {"ok":true,...}
+   ```
+4. Put it online with HTTPS, either with nginx:
+   ```bash
+   bash deploy/install-nginx.sh bmgraphic.fr you@example.com
+   ```
+   which adds the nginx site (uploads up to 250 MB), reloads nginx without touching other sites and gets a Let's Encrypt certificate with automatic renewal; or, if ports 80 and 443 are free, with the Caddy container: `docker compose --profile caddy up -d`.
+5. Back up every night, for example at 3:15:
+   ```bash
+   15 3 * * * /home/<user>/bmgraphic-site/deploy/backup.sh >> /home/<user>/bmgraphic-backup.log 2>&1
+   ```
+   and copy the backups off the server from time to time.
 
-Never commit the `.env` file or the `data/` folder: they hold the secret keys and the customers' orders.
+To update later, copy the new code over and run `docker compose up -d --build` again. `.env` and `data/` are kept.
+
+Before going live, it's worth deploying with `REALISAPRINT_MOCK=0`, the Realisaprint test key and a Mollie `test_` key, and placing an order from start to finish. Once Realisaprint has validated it, swap in the production key, the FTP credentials, `REALISAPRINT_AUTO_ORDER=1` and the Mollie `live_` key.
+
+## The admin area
+
+At `/admin`:
+
+- **Orders**: paid orders with their margin, customer details and files, a button to send them to Realisaprint, a manual "transmitted" status, internal notes and history
+- **Catalogue**: add products from the Realisaprint list, change their title, text, photo, category and order, hide them, and clear the price cache
+- **Messages**: what people sent through the contact form
+- **Logo**: the main logo and a light version for the dark footer, at the bottom of the catalogue page
+
+Brand colours are set in `.env` with `BRAND_PRIMARY` and `BRAND_ACCENT`.
+
+## Security
+
+Secrets only live in `.env`, which is never committed, and the API keys are only used on the server. The site uses HTTPS with HSTS, a strict Content Security Policy, CSRF tokens on every form, secure session cookies, and rate limits on prices, forms and the admin login. Uploads are checked, renamed and stored outside the web root. The container runs as a non-root user. Print files are deleted 6 months after the order, and abandoned carts after 7 days.
+
+## License
+
+The code is public so people can read it, but all rights are reserved: there's no license to reuse, copy or redistribute it (`"license": "UNLICENSED"` in `package.json`). The BMGRAPHIC name, logo and illustrations belong to BMGRAPHIC SAS.
